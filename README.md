@@ -9,6 +9,7 @@ Interaktiivsed õppevahendid füüsikatundideks: https://kaisi.ee/fyysika/
 | Peeglid ja läätsed | `optika/` | https://kaisi.ee/fyysika/optika/ |
 | Valguse murdumine | `murdumine/` | https://kaisi.ee/fyysika/murdumine/ |
 | Lainete interferents | `interferents/` | https://kaisi.ee/fyysika/interferents/ |
+| Lainevann | `lainevann/` | https://kaisi.ee/fyysika/lainevann/ |
 | Keha kaldpinnal | `kaldpind/` | https://kaisi.ee/fyysika/kaldpind/ |
 | Kaldu visatud keha | `visatud/` | https://kaisi.ee/fyysika/visatud/ |
 | Põrked – impulsi ja energia jäävus | `porked/` | https://kaisi.ee/fyysika/porked/ |

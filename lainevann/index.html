@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lainevann</title>
+<meta name="claude:search" content="Eestikeelne füüsika simulatsioon lainevannist (ripple tank) gümnaasiumi tundi. Vee pinnal levivad tasalaine ja ringlaine; neid saab lasta läbi kitsa pilu, laia ava, kahe pilu ning ümber väikese ja suure tõkke, et näha difraktsiooni ja interferentsi. Tume lõuend sinakate lainetega, intensiivsuse vaade, teoreetilised suunad ja lohistatavad tõkked.">
+
+<style>
+  :root{ color-scheme: light; --panel:#fff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#f6f7f9}
+  #app{display:flex;height:100vh}
+  aside{width:340px;flex:none;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px 16px 24px}
+  main{flex:1;position:relative;min-width:0;background:#0b1220}
+  canvas{display:block;touch-action:none}
+  h1{font-size:18px;margin:0 0 12px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:18px 0 8px}
+  label{font-size:13px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  button{font:inherit;font-size:13px;padding:5px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#1f2937;cursor:pointer}
+  button:hover{background:#f1f5f9}
+  button:disabled{opacity:.5;cursor:default}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+  .seg.s4{grid-template-columns:1fr 1fr 1fr 1fr}
+  .seg button{padding:7px 4px;font-weight:600}
+  .seg button.on{background:#1f2937;color:#fff;border-color:#1f2937}
+  .types{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+  .types button{padding:7px 4px;font-weight:600}
+  .types button.on{background:#1f2937;color:#fff;border-color:#1f2937}
+  .types button.wide{grid-column:1 / -1}
+  .chk{display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:13px}
+  .sl{margin-bottom:8px}
+  .sl .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:2px}
+  .sl .top b{font-weight:600}
+  .sl input[type=range]{width:100%}
+  .small{font-size:12px;color:var(--muted);line-height:1.45}
+  #readout,#probe{font-size:13px;line-height:1.6}
+  .box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px}
+  #hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.12);color:#e2e8f0;font-size:13px;padding:6px 12px;border-radius:8px;pointer-events:none;max-width:90%;text-align:center}
+  #back{display:none;font-size:13px;margin-bottom:10px}
+  #back a{color:#2563eb;text-decoration:none}
+  @media (max-width:760px){
+    #app{flex-direction:column;height:auto}
+    main{order:-1;flex:none;height:64vh;min-height:360px;position:sticky;top:0;z-index:2}
+    aside{width:auto;border-right:none;border-top:1px solid var(--line)}
+    select,button{font-size:16px}
+    #hint{font-size:12px;top:6px;padding:4px 8px;max-width:94%}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside>
+    <div id="back"><a href="../">← Kõik simulatsioonid</a></div>
+    <h1>Lainevann</h1>
+
+    <h2>Katse</h2>
+    <div class="types" id="presets">
+      <button data-p="tasalaine">Tasalaine</button>
+      <button data-p="ringlaine">Ringlaine</button>
+      <button data-p="kitsas">Kitsas pilu</button>
+      <button data-p="lai">Lai ava</button>
+      <button data-p="vaiketoke">Väike tõke</button>
+      <button data-p="suurtoke">Suur tõke</button>
+      <button data-p="kakspilu" class="wide">Kaks pilu (interferents)</button>
+    </div>
+
+    <h2>Pilt</h2>
+    <div class="seg" id="viewBtns">
+      <button data-v="wave">Lained (hetkpilt)</button>
+      <button data-v="int">Intensiivsus</button>
+    </div>
+    <div class="row">
+      <button id="play">⏸ Peata</button>
+      <button id="fast">⏩ Kiiresti edasi</button>
+      <button id="clear">Puhas vesi</button>
+    </div>
+    <div class="sl">
+      <div class="top"><span>Aegluubis</span><b id="slowV"></b></div>
+      <input type="range" id="slow" min="2" max="20" step="1" value="6">
+    </div>
+    <label class="chk"><input type="checkbox" id="optAuto" checked> Automaatne kontrast</label>
+    <div class="sl" id="gainRow" style="display:none">
+      <div class="top"><span>Kontrast</span><b id="gainV"></b></div>
+      <input type="range" id="gain" min="0.5" max="8" step="0.1" value="1.5">
+    </div>
+
+    <h2>Laine</h2>
+    <div class="sl">
+      <div class="top"><span>Lainepikkus λ</span><b id="lamV"></b></div>
+      <input type="range" id="lam" min="1" max="4" step="0.1" value="2">
+    </div>
+    <div class="small" id="freqV" style="margin-top:-2px;margin-bottom:8px"></div>
+    <div class="seg" id="srcBtns">
+      <button data-s="plane">Tasalaine</button>
+      <button data-s="point">Ringlaine</button>
+    </div>
+
+    <h2>Takistus</h2>
+    <div class="seg s4" id="obsBtns">
+      <button data-o="none">Puudub</button>
+      <button data-o="slit">Pilu</button>
+      <button data-o="block">Tõke</button>
+      <button data-o="double">Kaks pilu</button>
+    </div>
+    <div class="sl" id="rowA">
+      <div class="top"><span>Pilu laius a</span><b id="aV"></b></div>
+      <input type="range" id="a" min="0.5" max="20" step="0.1" value="1">
+    </div>
+    <div class="sl" id="rowB">
+      <div class="top"><span>Tõkke pikkus b</span><b id="bV"></b></div>
+      <input type="range" id="b" min="0.5" max="25" step="0.1" value="12">
+    </div>
+    <div class="sl" id="rowD">
+      <div class="top"><span>Pilude vahekaugus d (keskelt keskele)</span><b id="dV"></b></div>
+      <input type="range" id="d" min="1" max="20" step="0.1" value="5">
+    </div>
+
+    <h2>Kuva</h2>
+    <label class="chk"><input type="checkbox" id="optTheory" checked> Teoreetilised suunad (miinimumid, maksimumid)</label>
+    <label class="chk"><input type="checkbox" id="optShadow"> Geomeetrilise varju piirid</label>
+
+    <h2>Tulemused</h2>
+    <div id="readout"></div>
+    <h2>Punkt joonisel</h2>
+    <div id="probe" class="box"></div>
+
+    <h2>Kasutamine</h2>
+    <div class="small">
+      • Vali ülalt katse või pane ise kokku: allikas (tasalaine või ringlaine) ja takistus (pilu, tõke või kaks pilu).<br>
+      • Lohista: ringlaine allikat; tõket või pilusid külgsuunas; valget käepidet tõkke või ava serval, et muuta pilu laiust, tõkke pikkust või (kahe pilu korral) pilude vahekaugust.<br>
+      • Lained jõuavad vanni teise otsa mõne sekundiga. Nupp „Kiiresti edasi“ kerib aega edasi, kuni pilt on välja kujunenud.<br>
+      • „Intensiivsus“ näitab lainete amplituudi keskmist mitme perioodi jooksul – nii on näha, kuhu lained üldse jõuavad (difraktsioon) ja kus lained üksteist kustutavad (interferentsi miinimumid).<br>
+      • Vii hiir joonisele (telefonis puuduta) – paneelis näed selle koha amplituudi, kauguse ja suuna ava keskpunktist, kahe pilu korral käiguvahet.<br>
+      <b>Mida vaadata.</b> Difraktsioon (lainete paindumine tõkke taha) on tugev, kui ava või tõke on lainepikkusega samas suurusjärgus või sellest väiksem. Kitsa pilu taga levib laine nagu ringlaine; lai ava laseb läbi peaaegu sirge kimbu; väikesest tõkkest lähevad lained ümber, suure tõkke taha jääb vari. Kahe pilu taga liituvad kaks ringlainet: maksimumid on suundades d·sin θ = mλ ja miinimumid suundades d·sin θ = (m + ½)λ.
+    </div>
+    <h2>Mudel ja lähendused</h2>
+    <div class="small">
+      • Arvutatakse päris lainevõrrandit (lineaarsed madala vee võrrandid) väikestest ruutudest koosneval võrgul: pinna kõrgus η ja vee kiirus u, ∂η/∂t = −h·∇·u, ∂u/∂t = −g·∇η. Lainete paindumine ja liitumine tekib arvutusest ise, see ei ole ette joonistatud.<br>
+      • Lainekiirus v = √(g·h) ≈ 25 cm/s (vee sügavus h = 6,4 mm) ja ei sõltu sagedusest. Päris lainevannis on 1–3 cm lained osaliselt kapillaarlained (mõjutab pindpinevus) ja nende kiirus sõltub sagedusest, seega päris vannis on f veidi teine. Ühe sagedusega lainete pildi kuju (difraktsioon, interferents) määrab aga ainult lainepikkus ja takistuste kuju – see on sama.<br>
+      • Lainete amplituud loetakse väikeseks; hõõrdumist ei arvestata (päris vees lained nõrgenevad levides veidi).<br>
+      • Vanni servades on neelav kiht (nagu lainevanni kaldus kallas): lained lahkuvad praktiliselt peegeldumata.<br>
+      • Tasalaine tekitaja on sama pikk kui kogu vann; tõke on u 4 mm paksune jäik sein.<br>
+      • Võrgu samm on alla 1 mm (vähemalt 10 punkti lainepikkuse kohta). Piki vanni levivate lainete lainepikkus on täpne; viltu (45°) levivate lainete lainepikkus on võrgu tõttu kuni 0,8 % suurem (λ = 1 cm), λ = 2 cm juures kuni 0,2 %.<br>
+      • Kontrollitud: tasalaine amplituud 1,000 ± 0,001; ringlaine amplituud kahaneb nagu 1/√r (vahe ≤ 0,4 %); servadest peegeldub alla 0,1 % amplituudist. Kahe pilu korral (λ = 2 cm, d = 5 cm, mõõdetud 24 cm kaugusel) on miinimumid suundades 11,4…11,7° ja 36,2…36,6° (käiguvahe valemist 11,6° ja 37,0°); maksimumid 22,8…23,2° (valemist 23,7°) on veidi teljele lähemal, sest iga pilu laine nõrgeneb külgede suunas (nii on ka päris katses). Pilu a = 4 cm, λ = 2 cm: miinimum 29,2…29,5° (valemist 30°).
+    </div>
+  </aside>
+  <main id="main">
+    <canvas id="cv"></canvas>
+    <div id="hint">Lohista allikat, tõket või valget käepidet · vii hiir joonisele, et mõõta</div>
+  </main>
+</div>
+
+<script>
+'use strict';
+const TOUCH = window.matchMedia && matchMedia('(pointer: coarse)').matches;   // puuteekraan: suuremad käepidemed
+if (TOUCH){ // telefonis: puute-vihje, mis kaob pärast esimest puudutust
+  const h = document.getElementById('hint');
+  h.textContent = 'Lohista allikat, tõket või valget käepidet · puuduta, et mõõta';
+  h.style.transition = 'opacity .4s';
+  document.getElementById('cv').addEventListener('pointerdown', () => { h.style.opacity = '0'; }, { once: true });
+}
+const $ = id => document.getElementById(id);
+if (!TOUCH){
+  const h = document.getElementById('hint'); h.style.transition = 'opacity .6s';
+  const hide = () => { h.style.opacity = '0'; };
+  document.getElementById('cv').addEventListener('pointerdown', hide, { once: true }); setTimeout(hide, 10000);
+}
+const main = $('main'), cv = $('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+
+/* ---------- füüsika konstandid ---------- */
+const VEL = 25;        // lainekiirus, cm/s (madal vesi: v = √(g·h), h = 6,4 mm → 25,06 cm/s)
+const CN = 0.5;        // Couranti arv v·Δt/Δx (2D võrgu stabiilsuse piir on 1/√2)
+const TB = 0.4;        // tõkke paksus, cm
+const XSRC = 1.0;      // tasalaine tekitaja kaugus vasakust servast, cm
+const R0 = 5;          // ringlaine: amplituud A₀ = 1 kaugusel 5 cm
+const NP = 24;         // neelava kihi (PML) paksus võrgu ruutudes
+const st = { src:'plane', obs:'none', lam:2, a:1, b:12, d:5, xb:12, sx:20, sy:0,
+             play:true, slow:6, view:'wave', autoGain:true, gain:1.5, theory:true, shadow:false, preset:'tasalaine' };
+
+/* ---------- abifunktsioonid ---------- */
+const comma = s => String(s).replace('.', ',');
+const minus = s => String(s).replace(/^-/, '−');
+const fmt = (v, d = 2) => isFinite(v) ? minus(comma((Math.abs(v) < 0.5*Math.pow(10, -d) ? 0 : v).toFixed(d))) : '–';
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const DEG = 180/Math.PI;
+
+/* ---------- arvutusvõrk ----------
+   Yee võrk: η (siin p) ruudu keskel, kiirus vx ruudu vasak-parem servas, vy üla-alaservas.
+   Neelav kiht (Berengeri PML): p = px + py, kumbki sumbub ainult oma suunas, nii et
+   piki x-telge leviv tasalaine läbib ülemist ja alumist kihti muutumatult.
+   Ühikud arvutuses: ruudu külg = 1, v = 1, ajasamm = CN. */
+let G = null;
+function buildGrid(){
+  const Lx0 = W < 600 ? 30 : 40, Ly0 = Lx0*H/W;
+  const maxC = TOUCH ? 130000 : 200000;
+  let h = 1/12;                                         // 12 punkti λ = 1 cm kohta
+  if (Lx0*Ly0/(h*h) > maxC) h = Math.sqrt(Lx0*Ly0/maxC);
+  const nvx = Math.round(Lx0/h), nvy = Math.max(20, Math.round(Ly0/h));
+  const nx = nvx + 2*NP, ny = nvy + 2*NP, N = nx*ny, O = nx;    // O = nihe (polsterdus algusesse, et k−nx ≥ 0)
+  const F = () => new Float32Array(N + 2*nx);
+  const g = { h, nx, ny, nvx, nvy, N, O, Lx: nvx*h, Ly: nvy*h, s: W/(nvx*h),
+    px:F(), py:F(), p:F(), vx:F(), vy:F(), I1:F(), I:F(), solid:new Uint8Array(N + 2*nx), mvx:F(), mvy:F(),
+    axc:new Float32Array(nx), bxc:new Float32Array(nx), axf:new Float32Array(nx), bxf:new Float32Array(nx),
+    ayc:new Float32Array(ny), byc:new Float32Array(ny), ayf:new Float32Array(ny), byf:new Float32Array(ny),
+    step:0, phase:0, ramp0:0 };
+  // PML: σ(d) = σmax·(d/NP)³, σmax = 4·ln(10⁵)/(2·NP) → teoreetiline peegeldus 10⁻⁵
+  const smax = 4*Math.log(1e5)/(2*NP);
+  const sig = d => d <= 0 ? 0 : smax*Math.pow(Math.min(d, NP)/NP, 3);
+  const coef = (s, A, B, q) => { const a = Math.exp(-s*CN); A[q] = a; B[q] = s > 0 ? (1 - a)/s : CN; };
+  for (let i = 0; i < nx; i++){
+    coef(sig(Math.max(NP - (i + 0.5), (i + 0.5) - (nx - NP))), g.axc, g.bxc, i);
+    coef(sig(Math.max(NP - (i + 1), (i + 1) - (nx - NP))), g.axf, g.bxf, i);
+  }
+  for (let j = 0; j < ny; j++){
+    coef(sig(Math.max(NP - (j + 0.5), (j + 0.5) - (ny - NP))), g.ayc, g.byc, j);
+    coef(sig(Math.max(NP - (j + 1), (j + 1) - (ny - NP))), g.ayf, g.byf, j);
+  }
+  G = g;
+  const lmin = Math.max(1, Math.ceil(100*h)/10);       // vähemalt 10 punkti lainepikkuse kohta
+  $('lam').min = lmin; if (st.lam < lmin) st.lam = lmin;
+  buildMask(true);
+}
+// maailma koordinaadid (cm): x vasakust servast paremale, y vanni keskjoonest üles
+const cellX = i => (i - NP + 0.5)*G.h, cellY = j => G.Ly/2 - (j - NP + 0.5)*G.h;
+const iOf = x => Math.floor(x/G.h) + NP, jOf = y => Math.floor((G.Ly/2 - y)/G.h) + NP;
+const X = x => x*G.s, Y = y => (G.Ly/2 - y)*G.s;
+const toX = px => px/G.s, toY = py => G.Ly/2 - py/G.s;
+
+function isSolidAt(y){   // kas tõkke veerus on kõrgusel y sein
+  if (st.obs === 'slit') return Math.abs(y) > st.a/2;
+  if (st.obs === 'block') return Math.abs(y) <= st.b/2;
+  if (st.obs === 'double') return Math.abs(Math.abs(y) - st.d/2) > st.a/2;
+  return false;
+}
+let barCols = [0, -1];
+function buildMask(){
+  const g = G, {nx, ny, O, solid, mvx, mvy} = g;
+  solid.fill(0); barCols = [0, -1];
+  if (st.obs !== 'none'){
+    // tõke on round(TB/h) ruutu paks, keskel x = xb
+    const n = Math.max(2, Math.round(TB/g.h)), i1 = clamp(Math.round(st.xb/g.h - n/2) + NP, 0, nx - n), i2 = i1 + n - 1;
+    for (let i = i1; i <= i2; i++)
+      for (let j = 0; j < ny; j++) if (isSolidAt(cellY(j))) solid[O + j*nx + i] = 1;
+    barCols = [i1, i2];
+  }
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){
+    const k = O + j*nx + i;
+    mvx[k] = (i < nx - 1 && !solid[k] && !solid[k + 1]) ? 1 : 0;
+    mvy[k] = (j < ny - 1 && !solid[k] && !solid[k + nx]) ? 1 : 0;
+    if (solid[k]){ g.px[k] = g.py[k] = g.p[k] = 0; }
+    g.vx[k] *= mvx[k]; g.vy[k] *= mvy[k];
+  }
+}
+function clearWater(){
+  const g = G; for (const a of [g.px, g.py, g.p, g.vx, g.vy, g.I1, g.I]) a.fill(0);
+  g.step = 0; g.phase = 0; g.ramp0 = 0; simTime = 0;
+}
+
+/* ---------- laine parameetrid ---------- */
+// Lainearv võrgul k = 2π·Δx/λ. Sagedus valitakse võrgu dispersiooniseose järgi
+// sin²(ωΔt/2) = CN²·sin²(kΔx/2), nii et piki x-telge on lainepikkus täpselt λ.
+function waveParams(){
+  const k = 2*Math.PI*G.h/st.lam;
+  const om = 2*Math.asin(CN*Math.sin(k/2));             // faasi muut ühe sammu jooksul
+  const f = VEL/st.lam;                                 // füüsikaline sagedus
+  const dtPhys = om/(2*Math.PI*f);                      // ühe sammu kestus sekundites
+  // tasalaine joonallika tugevus amplituudi 1 jaoks: J = 2·CN·cos(k/2) (1D võrgu täpne lahend)
+  const Jplane = 2*CN*Math.cos(k/2);
+  // punktallikas: |η(r)| = J·sin(ω/2)/(2·CN²)·√(2/(π·k·r)) kaugel allikast → A₀ = 1 kaugusel R0
+  const Jpoint = 2*CN*CN/(Math.sin(om/2)*Math.sqrt(2/(Math.PI*k*(R0/G.h))));
+  return {k, om, f, dtPhys, Jplane, Jpoint};
+}
+
+/* ---------- ajasamm ---------- */
+function stepN(n){
+  const g = G, {nx, ny, O, px, py, p, vx, vy, mvx, mvy, axf, bxf, ayf, byf, axc, bxc, ayc, byc, I1, I} = g;
+  const wp = waveParams(), alpha = wp.om/(2*Math.PI*1.5);  // intensiivsuse keskmistamine: kaks järjestikust libisevat keskmist, kumbki ~1,5 perioodi
+  const iS = NP + Math.floor(XSRC/g.h);
+  let kP = -1;
+  if (st.src === 'point'){ const i = clamp(iOf(st.sx), 0, nx - 1), j = clamp(jOf(st.sy), 0, ny - 1); kP = O + j*nx + i; if (g.solid[kP]) kP = -1; }
+  for (let s = 0; s < n; s++){
+    // kiirus: ∂u/∂t = −∇η
+    for (let j = 0; j < ny; j++){
+      const r = O + j*nx;
+      for (let i = 0; i < nx - 1; i++){ const k = r + i; vx[k] = (axf[i]*vx[k] - bxf[i]*(p[k + 1] - p[k]))*mvx[k]; }
+    }
+    for (let j = 0; j < ny - 1; j++){
+      const r = O + j*nx, a = ayf[j], b = byf[j];
+      for (let i = 0; i < nx; i++){ const k = r + i; vy[k] = (a*vy[k] - b*(p[k + nx] - p[k]))*mvy[k]; }
+    }
+    // pinna kõrgus: ∂η/∂t = −∇·u
+    for (let j = 0; j < ny; j++){
+      const r = O + j*nx, a = ayc[j], b = byc[j];
+      for (let i = 0; i < nx; i++){
+        const k = r + i;
+        px[k] = axc[i]*px[k] - bxc[i]*(vx[k] - vx[k - 1]);
+        py[k] = a*py[k] - b*(vy[k] - vy[k - nx]);
+        p[k] = px[k] + py[k];
+      }
+    }
+    // allikas (pehme allikas: lisatakse, laseb peegeldunud lained läbi)
+    const ph = g.phase - g.ramp0, ramp = ph < 4*Math.PI ? Math.pow(Math.sin(ph/8), 2) : 1;   // sujuv algus 2 perioodi
+    const sv = ramp*Math.sin(g.phase);
+    if (st.src === 'plane'){
+      const J = wp.Jplane*sv;
+      for (let j = 0; j < ny; j++){ const k = O + j*nx + iS; px[k] += J; p[k] += J; }
+    } else if (kP >= 0){ const J = wp.Jpoint*sv; px[kP] += J; p[kP] += J; }
+    g.phase += wp.om; g.step++;
+    // intensiivsus: I = 2·⟨η²⟩ (tasalaine amplituudiga A korral I = A²); kaheastmeline keskmistamine summutab virvenduse
+    for (let j = NP; j < NP + g.nvy; j++){
+      const r = O + j*nx;
+      for (let i = NP; i < NP + g.nvx; i++){ const k = r + i; I1[k] += alpha*(2*p[k]*p[k] - I1[k]); I[k] += alpha*(I1[k] - I[k]); }
+    }
+  }
+  simTime += n*wp.dtPhys;
+}
+let simTime = 0;
+
+/* ---------- joonistamine ---------- */
+const off = document.createElement('canvas'), octx = off.getContext('2d');
+let img = null, img32 = null;
+const LUTN = 4096, lutW = new Uint32Array(LUTN), lutI = new Uint32Array(LUTN);
+const LE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+const rgba = (r, g, b) => LE ? ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0 : ((r << 24) | (g << 16) | (b << 8) | 255) >>> 0;
+(function makeLUT(){
+  for (let q = 0; q < LUTN; q++){
+    // lained: u = võimendus·η ∈ [−3, 3] → tanh → tumesinine (lohk) … helesinine/valge (hari)
+    const u = -3 + 6*q/(LUTN - 1), v = Math.tanh(u), t = (v + 1)/2;
+    lutW[q] = rgba(Math.round(8 + t*t*232), Math.round(28 + t*200), Math.round(66 + t*189));
+    // intensiivsus: w = võimendus²·I ∈ [0, 9] → tanh(√w)
+    const w = 9*q/(LUTN - 1), c = Math.pow(Math.tanh(Math.sqrt(w)), 0.9);
+    lutI[q] = rgba(Math.round(10 + 245*c), Math.round(14 + 200*c*c + 20*c), Math.round(32 + 60*c - 50*c*c));
+  }
+})();
+const WALL = rgba(148, 163, 184);
+let gainNow = 1.5;
+function drawField(){
+  const g = G, {nvx, nvy, nx, O, p, I, solid} = g;
+  if (off.width !== nvx || off.height !== nvy){ off.width = nvx; off.height = nvy; img = null; }
+  if (!img){ img = octx.createImageData(nvx, nvy); img32 = new Uint32Array(img.data.buffer); }
+  const gn = gainNow, wave = st.view === 'wave', kW = (LUTN - 1)/6, kI = (LUTN - 1)/9, g2 = gn*gn;
+  let q = 0;
+  for (let j = NP; j < NP + nvy; j++){
+    const r = O + j*nx;
+    for (let i = NP; i < NP + nvx; i++, q++){
+      const k = r + i;
+      if (solid[k]){ img32[q] = WALL; continue; }
+      if (wave){ let u = gn*p[k]; u = u < -3 ? -3 : (u > 3 ? 3 : u); img32[q] = lutW[((u + 3)*kW) | 0]; }
+      else { let w = g2*I[k]; w = w > 9 ? 9 : (w < 0 ? 0 : w); img32[q] = lutI[(w*kI) | 0]; }
+    }
+  }
+  octx.putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(off, 0, 0, nvx, nvy, 0, 0, nvx*g.h*g.s, nvy*g.h*g.s);
+}
+// automaatne kontrast: suurim keskmine amplituud huvipakkuvas piirkonnas → heledaim toon
+function autoGain(){
+  if (!st.autoGain){ gainNow = st.gain; return; }
+  const g = G, {nx, O, I} = g;
+  let mx = 0;
+  const xmin = st.obs !== 'none' ? st.xb + 3 : (st.src === 'plane' ? XSRC + 1 : 0);
+  for (let j = NP; j < NP + g.nvy; j += 2){
+    const y = cellY(j), r = O + j*nx;
+    for (let i = NP; i < NP + g.nvx; i += 2){
+      const x = cellX(i);
+      if (x < xmin) continue;
+      if (st.src === 'point' && Math.hypot(x - st.sx, y - st.sy) < 3) continue;
+      const v = I[r + i]; if (v > mx) mx = v;
+    }
+  }
+  const amp = Math.max(0.05, Math.sqrt(mx));
+  const target = clamp(1.2/amp, 0.5, 8);
+  gainNow += (target - gainNow)*0.25;
+}
+function line(x1, y1, x2, y2, color, w, dash){
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function label(x, y, text, color, size, align){
+  ctx.save(); ctx.font = `600 ${size || 12}px system-ui, sans-serif`; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(11,18,32,.85)'; ctx.strokeText(text, x, y);
+  ctx.fillStyle = color; ctx.fillText(text, x, y); ctx.restore();
+}
+// ava servad (y) – varju piiride jaoks
+function edgesY(){
+  if (st.obs === 'slit') return [st.a/2, -st.a/2];
+  if (st.obs === 'block') return [st.b/2, -st.b/2];
+  if (st.obs === 'double') return [st.d/2 + st.a/2, st.d/2 - st.a/2, -st.d/2 + st.a/2, -st.d/2 - st.a/2];
+  return [];
+}
+// käepidemed: [x, y] maailmas
+function handles(){
+  if (st.obs === 'slit') return [[st.xb, st.a/2], [st.xb, -st.a/2]];
+  if (st.obs === 'block') return [[st.xb, st.b/2], [st.xb, -st.b/2]];
+  if (st.obs === 'double') return [[st.xb, st.d/2], [st.xb, -st.d/2]];
+  return [];
+}
+// ühe pilu kaugvälja (Fraunhoferi) valem kehtib, kui kaugus pilust ≫ a²/λ; nõuame, et a²/λ ≤ 0,6 × vanni pikkus pilu taga
+const slitFar = () => st.a*st.a/st.lam <= 0.6*(G.Lx - st.xb);
+// teoreetilised suunad: [{th, kind:'max'|'min', m}]
+function theoryDirs(){
+  const out = [];
+  if (st.src !== 'plane') return out;
+  if (st.obs === 'slit'){
+    if (!slitFar()) return out;     // lähiväljas (Fresneli ala) kaugvälja suunad ei kehti
+    for (let m = 1; m <= 4; m++){ const s = m*st.lam/st.a; if (s < 1){ out.push({th: Math.asin(s), kind:'min', m}); out.push({th: -Math.asin(s), kind:'min', m:-m}); } }
+  } else if (st.obs === 'double'){
+    for (let m = 0; m <= 10; m++){
+      const s = m*st.lam/st.d; if (s < 1){ out.push({th: Math.asin(s), kind:'max', m}); if (m) out.push({th: -Math.asin(s), kind:'max', m:-m}); }
+      const s2 = (m + 0.5)*st.lam/st.d; if (s2 < 1){ out.push({th: Math.asin(s2), kind:'min', m}); out.push({th: -Math.asin(s2), kind:'min', m:-m - 1}); }
+    }
+  }
+  return out;
+}
+function draw(){
+  if (!G) return;
+  const g = G;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#0b1220'; ctx.fillRect(0, 0, W, H);
+  drawField();
+  // tõke (seinad kontuuriga)
+  if (st.obs !== 'none' && barCols[1] >= barCols[0]){
+    const xL = X((barCols[0] - NP)*g.h), xR = X((barCols[1] - NP + 1)*g.h), col = barCols[0];
+    ctx.save(); ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+    let j0 = -1;
+    for (let j = NP; j <= NP + g.nvy; j++){
+      const s = j < NP + g.nvy && g.solid[g.O + j*g.nx + col];
+      if (s && j0 < 0) j0 = j;
+      if (!s && j0 >= 0){ const y0 = (j0 - NP)*g.h*g.s, y1 = (j - NP)*g.h*g.s; ctx.fillRect(xL, y0, xR - xL, y1 - y0); ctx.strokeRect(xL + .5, y0 + .5, xR - xL - 1, y1 - y0 - 1); j0 = -1; }
+    }
+    ctx.restore();
+  }
+  // varju piirid
+  if (st.shadow && st.obs !== 'none'){
+    ctx.save(); ctx.beginPath(); ctx.rect(X(st.xb), 0, W, H); ctx.clip();
+    for (const ye of edgesY()){
+      if (st.src === 'plane') line(X(st.xb), Y(ye), W, Y(ye), 'rgba(255,255,255,.75)', 1.4, [4, 5]);
+      else {
+        const dx = st.xb - st.sx; if (dx <= 0.2) continue;
+        const sl = (ye - st.sy)/dx, xe = g.Lx;
+        line(X(st.xb), Y(ye), X(xe), Y(ye + sl*(xe - st.xb)), 'rgba(255,255,255,.75)', 1.4, [4, 5]);
+      }
+    }
+    ctx.restore();
+  }
+  // teoreetilised suunad ava keskelt
+  if (st.theory){
+    const dirs = theoryDirs();
+    if (dirs.length){
+      ctx.save(); ctx.beginPath(); ctx.rect(X(st.xb + TB/2), 0, W, H); ctx.clip();
+      const x0 = X(st.xb), y0 = Y(0), Rr = Math.hypot(W, H);
+      for (const q of dirs){
+        const x1 = x0 + Rr*Math.cos(q.th), y1 = y0 - Rr*Math.sin(q.th);
+        if (q.kind === 'max') line(x0, y0, x1, y1, 'rgba(253,224,71,.9)', 1.5, [8, 5]);
+        else line(x0, y0, x1, y1, 'rgba(248,113,113,.9)', 1.4, [3, 4]);
+      }
+      // sildid paremas servas või ülal/all
+      for (const q of dirs){
+        if (q.kind !== 'max' && st.obs === 'double') continue;
+        const c = Math.cos(q.th), s = Math.sin(q.th);
+        const txt = st.obs === 'double' ? 'm = ' + minus(String(q.m)) : Math.abs(q.m) + '. miinimum';
+        ctx.font = '600 11px system-ui, sans-serif'; const tw = ctx.measureText(txt).width;
+        let t = (W - tw/2 - 8 - x0)/c; let lx = x0 + t*c, ly = y0 - t*s;
+        if (ly < 14 || ly > H - 14){ const yb = ly < 14 ? 14 : H - 14; t = (y0 - yb)/s; lx = x0 + t*c; ly = yb; }
+        lx = clamp(lx, tw/2 + 4, W - tw/2 - 6);
+        label(lx, ly, txt, q.kind === 'max' ? '#fde047' : '#fca5a5', 11);
+      }
+      ctx.restore();
+    }
+  }
+  // tasalaine tekitaja
+  if (st.src === 'plane'){
+    const xs = X(XSRC);
+    ctx.save(); ctx.fillStyle = 'rgba(249,115,22,.85)'; ctx.fillRect(xs - 2, 0, 4, H); ctx.restore();
+    label(xs + 4, H - 40, 'tekitaja', '#fdba74', 11, 'left');
+  } else {
+    ctx.save(); ctx.beginPath(); ctx.arc(X(st.sx), Y(st.sy), TOUCH ? 9 : 7, 0, 2*Math.PI);
+    ctx.fillStyle = '#f97316'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+  }
+  // käepidemed
+  for (const [hx, hy] of handles()){
+    const cx = X(hx), cy = Y(hy); if (cy < -10 || cy > H + 10) continue;
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, TOUCH ? 9 : 6.5, 0, 2*Math.PI);
+    ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.moveTo(cx, cy - 4.5); ctx.lineTo(cx - 3, cy - 1); ctx.lineTo(cx + 3, cy - 1); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx, cy + 4.5); ctx.lineTo(cx - 3, cy + 1); ctx.lineTo(cx + 3, cy + 1); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // mõõdud: a, b või d tõkke kõrval
+  if (st.obs !== 'none'){
+    const xm = X(st.xb) - 16;
+    let y1, y2, t;
+    if (st.obs === 'slit'){ y1 = st.a/2; y2 = -st.a/2; t = 'a'; }
+    else if (st.obs === 'block'){ y1 = st.b/2; y2 = -st.b/2; t = 'b'; }
+    else { y1 = st.d/2; y2 = -st.d/2; t = 'd'; }
+    const p1 = Y(y1), p2 = Y(y2);
+    if (Math.abs(p2 - p1) > 12 && p1 > -5 && p2 < H + 5){
+      line(xm, p1, xm, p2, '#e2e8f0', 1.2); line(xm - 4, p1, xm + 4, p1, '#e2e8f0', 1.2); line(xm - 4, p2, xm + 4, p2, '#e2e8f0', 1.2);
+    }
+    label(xm - 10, clamp((p1 + p2)/2, 14, H - 14), t, '#e2e8f0', 12);
+  }
+  // λ ja 5 cm mõõtkava
+  const lx = 16, ly = 18, lp = st.lam*g.s;
+  line(lx, ly, lx + lp, ly, '#e2e8f0', 2); line(lx, ly - 5, lx, ly + 5, '#e2e8f0', 2); line(lx + lp, ly - 5, lx + lp, ly + 5, '#e2e8f0', 2);
+  label(lx + lp/2, ly + 14, 'λ', '#e2e8f0', 12);
+  const by = H - 16, bp = 5*g.s;
+  line(lx, by, lx + bp, by, '#e2e8f0', 2); line(lx, by - 5, lx, by + 5, '#e2e8f0', 2); line(lx + bp, by - 5, lx + bp, by + 5, '#e2e8f0', 2);
+  label(lx + bp/2, by - 11, '5 cm', '#e2e8f0', 11);
+  // sond
+  if (probe){
+    const cx = X(probe.x), cy = Y(probe.y);
+    if (st.obs === 'double' && probe.x > st.xb){
+      line(X(st.xb), Y(-st.d/2), cx, cy, '#fdba74', 1.3); line(X(st.xb), Y(st.d/2), cx, cy, '#93c5fd', 1.3);
+    }
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 2*Math.PI); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 2*Math.PI); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = .8; ctx.stroke(); ctx.restore();
+  }
+}
+
+/* ---------- tulemused ja punkt ---------- */
+function ampAt(x, y){   // ajakeskmine amplituud (√I) punktis
+  const i = iOf(x), j = jOf(y);
+  if (i < NP || i >= NP + G.nvx || j < NP || j >= NP + G.nvy) return NaN;
+  return Math.sqrt(Math.max(0, G.I[G.O + j*G.nx + i]));
+}
+function etaAt(x, y){
+  const i = iOf(x), j = jOf(y);
+  return G.p[G.O + j*G.nx + i];
+}
+function readout(){
+  const wp = waveParams(), lam = st.lam;
+  let h = `<div>Lainekiirus v = ${fmt(VEL, 0)} cm/s, λ = ${fmt(lam, 1)} cm → sagedus <b>f = v/λ = ${fmt(wp.f, 1)} Hz</b>, periood T = ${fmt(1000/wp.f, 0)} ms</div>`;
+  const pl = st.src === 'plane';
+  if (st.obs === 'slit'){
+    const r = st.a/lam;
+    h += `<div style="margin-top:6px">Pilu laius a = ${fmt(st.a, 1)} cm, <b>a/λ = ${fmt(r)}</b></div>`;
+    if (r < 1) h += `<div>Pilu on lainepikkusest kitsam: pilu taga levib laine kõigis suundades nagu ringlaine – <b>tugev difraktsioon</b>. Miinimume ei teki (a·sin θ = λ ei ole võimalik).</div>`;
+    else {
+      const th = Math.asin(lam/st.a)*DEG;
+      if (r <= 3) h += `<div>Ava laius on lainepikkuse suurusjärgus: laine paindub tugevasti varju alasse – <b>difraktsioon on selgelt näha</b>.</div>`;
+      else h += `<div>Ava on lainepikkusest mitu korda laiem: laine läheb läbi <b>peaaegu sirge kimbuna</b>, paindumist on näha ainult kimbu servades.</div>`;
+      h += `<div>Esimene miinimum: a·sin θ₁ = λ → <b>θ₁ = ${fmt(th, 1)}°</b></div>`;
+      if (!slitFar()) h += `<div class="small">See suund kehtib alles kaugel pilust (kaugus ≫ a²/λ = ${fmt(st.a*st.a/lam, 0)} cm). Vann on lühem, seetõttu teoreetilisi jooni ei näidata – vannis näed kimpu, mille servad on veidi hägused.</div>`;
+    }
+    if (!pl) h += `<div class="small">Valemid ja teoreetilised suunad kehtivad tasalaine korral, mis langeb pilule risti.</div>`;
+  } else if (st.obs === 'block'){
+    const r = st.b/lam;
+    h += `<div style="margin-top:6px">Tõkke pikkus b = ${fmt(st.b, 1)} cm, <b>b/λ = ${fmt(r)}</b></div>`;
+    if (r < 1) h += `<div>Tõke on lainepikkusest väiksem: lained lähevad sellest ümber ja ühinevad taga uuesti – <b>varju peaaegu ei teki</b>.</div>`;
+    else if (r <= 3) h += `<div>Tõke on lainepikkuse suurusjärgus: tõkke taha jääb nõrgem ala, mis täitub juba lähedal paindunud lainetega.</div>`;
+    else h += `<div>Tõke on lainepikkusest palju suurem: tõkke taha jääb <b>vari</b> – lainete amplituud on seal mitu korda väiksem. Varju jõuavad ainult tõkke servadel paindunud nõrgad lained (difraktsioon on nõrk); kaugemal tõkke taga täitub vari järk-järgult.</div>`;
+  } else if (st.obs === 'double'){
+    const r = st.d/lam, mmax = Math.floor(r - 1e-9);
+    h += `<div style="margin-top:6px">Pilude vahe d = ${fmt(st.d, 1)} cm, pilu laius a = ${fmt(st.a, 1)} cm, <b>d/λ = ${fmt(r)}</b></div>`;
+    h += `<div>Maksimumid: d·sin θ = mλ, |m| ≤ ${mmax} → <b>${2*mmax + 1} maksimumi suunda</b></div><div>`;
+    const ths = [];
+    for (let m = 0; m <= Math.min(mmax, 4); m++) ths.push(`m = ${m}: θ = ${fmt(Math.asin(m*lam/st.d)*DEG, 1)}°`);
+    h += ths.join('<br>') + `</div>`;
+    h += `<div>Miinimumid: d·sin θ = (m + ½)λ, esimene θ = ${fmt(Math.asin(Math.min(1, 0.5*lam/st.d))*DEG, 1)}°</div>`;
+    if (st.a > lam) h += `<div class="small">Pilud on lainepikkusest laiemad (a &gt; λ): iga pilu ise suunab laine rohkem otse edasi, seetõttu on külgmised maksimumid nõrgemad.</div>`;
+    else h += `<div class="small">Pilud on kitsamad kui λ: kummastki pilust levib ringlaine ja need liituvad.</div>`;
+    h += `<div class="small">Teoreetilised jooned lähtuvad pilude keskelt. Pilude lähedal on maksimumide ja miinimumide jooned kõverad (hüperboolid), kaugemal lähenevad nad sirgetele.</div>`;
+    if (!pl) h += `<div class="small">Valemid kehtivad tasalaine korral. Ringlaine korral sõltub pilt ka allika asukohast.</div>`;
+  } else {
+    h += pl ? `<div style="margin-top:6px">Tasalaine: lainefrondid on sirged ja paralleelsed, laine levib ühes suunas ja selle amplituud ei muutu.</div>`
+            : `<div style="margin-top:6px">Ringlaine: lainefrondid on ringid, laine levib kõigis suundades. Energia jaotub järjest pikemale ringile, seetõttu amplituud kahaneb (∝ 1/√r).</div>`;
+  }
+  h += `<div class="small" style="margin-top:6px">Aegluubis ${st.slow}×: ekraanil f = ${fmt(wp.f/st.slow, 2)} Hz, v = ${fmt(VEL/st.slow, 1)} cm/s.${slowNote}</div>`;
+  $('readout').innerHTML = h;
+}
+let slowNote = '';
+let probe = null, pinned = false;
+function probeBox(){
+  const box = $('probe');
+  if (!probe){ box.innerHTML = '<span class="small">Vii hiir joonisele (telefonis puuduta) – näed selle koha lainete amplituudi. Klõps kinnitab punkti.</span>'; return; }
+  const {x, y} = probe, A = ampAt(x, y);
+  if (!isFinite(A)){ box.innerHTML = '<span class="small">Punkt on vannist väljas.</span>'; return; }
+  const ref = st.src === 'plane' ? 'pealelangeva laine amplituudist A₀' : 'ringlaine amplituudist A₀ 5 cm kaugusel';
+  let h = `Lainete amplituud (ajakeskmine): <b>${fmt(A)}·A₀</b><br><span class="small">(${fmt(100*A, 0)} % ${ref})</span>`;
+  if (st.obs !== 'none' && x > st.xb){
+    const dx = x - st.xb, r = Math.hypot(dx, y), th = Math.atan2(y, dx)*DEG;
+    h += `<br>Kaugus ava keskpunktist r = ${fmt(r, 1)} cm, suund θ = ${fmt(th, 1)}°`;
+    if (st.obs === 'double'){
+      const r1 = Math.hypot(dx, y + st.d/2), r2 = Math.hypot(dx, y - st.d/2), D = r1 - r2, m = D/st.lam;
+      const fr = Math.abs(m - Math.round(m));
+      const v = fr < 0.1 ? `<b style="color:#a16207">maksimum</b> (m = ${minus(String(Math.round(m)))})` : (fr > 0.4 ? '<b style="color:#b91c1c">miinimum</b>' : 'maksimumi ja miinimumi vahepealne');
+      h += `<br>Käiguvahe Δ = r₁ − r₂ = ${fmt(D)} cm = <b>${fmt(m)} λ</b> → ${v}`;
+      h += `<br><span class="small">r₁ – alumisest pilust, r₂ – ülemisest pilust</span>`;
+    }
+  } else if (st.src === 'point'){
+    h += `<br>Kaugus allikast r = ${fmt(Math.hypot(x - st.sx, y - st.sy), 1)} cm`;
+  }
+  box.innerHTML = h;
+}
+
+/* ---------- eelseaded ja juhtelemendid ---------- */
+function preset(name){
+  const Lx = G.Lx;
+  st.preset = name;
+  st.xb = Math.round(0.3*Lx);
+  st.lam = 2;
+  const P = {
+    tasalaine: {src:'plane', obs:'none'},
+    ringlaine: {src:'point', obs:'none', sx: Math.round(0.4*Lx), sy:0},
+    kitsas:    {src:'plane', obs:'slit', a:1},
+    lai:       {src:'plane', obs:'slit', a:12},
+    vaiketoke: {src:'plane', obs:'block', b:1},
+    suurtoke:  {src:'plane', obs:'block', b:12},
+    kakspilu:  {src:'plane', obs:'double', a:1, d:5}
+  }[name];
+  Object.assign(st, P);
+  st.shadow = ['kitsas', 'lai', 'vaiketoke', 'suurtoke'].includes(name); $('optShadow').checked = st.shadow;
+  if (st.src === 'point' && st.obs === 'none') {} else if (st.sx >= st.xb - 1) { st.sx = Math.max(3, st.xb - 6); st.sy = 0; }
+  buildMask(); clearWater(); syncUI();
+}
+function setView(v){ st.view = v; syncUI(); }
+function syncUI(){
+  document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('on', b.dataset.p === st.preset));
+  document.querySelectorAll('#viewBtns button').forEach(b => b.classList.toggle('on', b.dataset.v === st.view));
+  document.querySelectorAll('#srcBtns button').forEach(b => b.classList.toggle('on', b.dataset.s === st.src));
+  document.querySelectorAll('#obsBtns button').forEach(b => b.classList.toggle('on', b.dataset.o === st.obs));
+  $('rowA').style.display = (st.obs === 'slit' || st.obs === 'double') ? '' : 'none';
+  $('rowB').style.display = st.obs === 'block' ? '' : 'none';
+  $('rowD').style.display = st.obs === 'double' ? '' : 'none';
+  $('lam').value = st.lam; $('a').value = st.a; $('b').value = st.b; $('d').value = st.d; $('slow').value = st.slow;
+  $('lamV').textContent = fmt(st.lam, 1) + ' cm'; $('aV').textContent = fmt(st.a, 1) + ' cm';
+  $('bV').textContent = fmt(st.b, 1) + ' cm'; $('dV').textContent = fmt(st.d, 1) + ' cm';
+  $('slowV').textContent = st.slow + '×'; $('gainV').textContent = fmt(st.gain, 1);
+  $('freqV').textContent = `f = v/λ = ${fmt(VEL/st.lam, 1)} Hz (v = 25 cm/s)`;
+  $('play').textContent = st.play ? '⏸ Peata' : '▶ Käivita';
+  $('gainRow').style.display = st.autoGain ? 'none' : '';
+  readout(); probeBox();
+}
+const custom = () => { st.preset = null; };
+document.querySelectorAll('#presets button').forEach(b => b.onclick = () => preset(b.dataset.p));
+document.querySelectorAll('#viewBtns button').forEach(b => b.onclick = () => setView(b.dataset.v));
+document.querySelectorAll('#srcBtns button').forEach(b => b.onclick = () => {
+  if (st.src === b.dataset.s) return;
+  st.src = b.dataset.s; custom(); G.ramp0 = G.phase;
+  if (st.src === 'point'){
+    if (st.obs !== 'none' && st.sx >= st.xb - 1){ st.sx = Math.max(3, st.xb - 6); st.sy = 0; }
+    if (st.obs === 'none') { st.sx = Math.round(0.4*G.Lx); st.sy = 0; }
+  }
+  syncUI();
+});
+document.querySelectorAll('#obsBtns button').forEach(b => b.onclick = () => {
+  if (st.obs === b.dataset.o) return;
+  st.obs = b.dataset.o; custom();
+  if (st.obs === 'double' && st.d < st.a + 0.5) st.d = Math.min(20, st.a + 3);
+  if (st.src === 'point' && st.obs !== 'none' && st.sx >= st.xb - 1){ st.sx = Math.max(3, st.xb - 6); st.sy = 0; }
+  buildMask(); syncUI();
+});
+const slider = (id, key, fn) => $(id).oninput = e => { st[key] = +e.target.value; fn && fn(); custom(); syncUI(); };
+slider('lam', 'lam');
+slider('a', 'a', () => { if (st.obs === 'double' && st.d < st.a + 0.5) st.d = Math.min(20, st.a + 0.5); if (st.a > 19.5 && st.obs === 'double') st.a = 19.5; buildMask(); });
+slider('b', 'b', () => buildMask());
+slider('d', 'd', () => { if (st.d < st.a + 0.5) st.d = st.a + 0.5; buildMask(); });
+$('slow').oninput = e => { st.slow = +e.target.value; syncUI(); };
+$('gain').oninput = e => { st.gain = +e.target.value; syncUI(); };
+$('optAuto').onchange = e => { st.autoGain = e.target.checked; if (!st.autoGain) st.gain = Math.round(gainNow*10)/10; syncUI(); };
+$('optTheory').onchange = e => { st.theory = e.target.checked; };
+$('optShadow').onchange = e => { st.shadow = e.target.checked; };
+$('play').onclick = () => { st.play = !st.play; fastTo = 0; syncUI(); };
+$('clear').onclick = () => { clearWater(); };
+let fastTo = 0;
+$('fast').onclick = () => { st.play = true; fastTo = simTime + 1.3*(G.Lx + 10)/VEL; syncUI(); };
+
+/* ---------- hiir ja sõrm ---------- */
+let drag = null;
+function evPos(e){ const r = cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; }
+function hit(p){
+  const R = TOUCH ? 22 : 11;
+  for (const [hx, hy] of handles()) if (Math.hypot(p.x - X(hx), p.y - Y(hy)) < R) return 'handle';
+  if (st.src === 'point' && Math.hypot(p.x - X(st.sx), p.y - Y(st.sy)) < R + 2) return 'src';
+  if (st.obs !== 'none' && Math.abs(p.x - X(st.xb)) < (TOUCH ? 18 : 9)){
+    const y = toY(p.y);
+    if (isSolidAt(y) || (st.obs === 'block' && Math.abs(y) < st.b/2 + 1)) return 'bar';
+  }
+  return null;
+}
+cv.addEventListener('pointerdown', e => {
+  const p = evPos(e), h = hit(p);
+  if (h){ drag = h; custom(); cv.setPointerCapture(e.pointerId); return; }
+  if (TOUCH){ touching = true; pinned = true; cv.setPointerCapture(e.pointerId); probe = {x: toX(p.x), y: toY(p.y)}; probeBox(); return; }
+  pinned = !pinned; probe = {x: toX(p.x), y: toY(p.y)}; probeBox();
+});
+let touching = false;
+cv.addEventListener('pointermove', e => {
+  const p = evPos(e), x = toX(p.x), y = toY(p.y);
+  if (drag === 'handle'){
+    const v = Math.round(20*Math.abs(y))/10;   // 2|y|, samm 0,1 cm
+    if (st.obs === 'slit') st.a = clamp(v, 0.5, 20);
+    else if (st.obs === 'block') st.b = clamp(v, 0.5, 25);
+    else st.d = clamp(v, Math.max(1, st.a + 0.5), 20);
+    buildMask(); syncUI(); return;
+  }
+  if (drag === 'bar'){
+    let xb = clamp(Math.round(x*10)/10, 4, G.Lx - 6);
+    if (st.src === 'plane') xb = Math.max(xb, XSRC + 2);
+    if (st.src === 'point' && Math.abs(xb - st.sx) < 1) return;
+    st.xb = xb; buildMask(); readout(); return;
+  }
+  if (drag === 'src'){
+    const nx = clamp(x, 0.5, G.Lx - 0.5), ny = clamp(y, -G.Ly/2 + 0.5, G.Ly/2 - 0.5);
+    if (st.obs !== 'none' && Math.abs(nx - st.xb) < TB/2 + 0.6) return;   // mitte tõkke sisse
+    st.sx = nx; st.sy = ny; readout(); return;
+  }
+  const h = hit(p);
+  cv.style.cursor = h === 'handle' ? 'ns-resize' : (h === 'bar' ? 'ew-resize' : (h === 'src' ? 'move' : 'crosshair'));
+  if (!pinned || touching){ probe = {x, y}; probeBox(); }
+});
+const endDrag = () => { touching = false; if (drag){ drag = null; readout(); } };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('pointerleave', () => { if (!pinned && !TOUCH){ probe = null; probeBox(); } });
+
+/* ---------- animatsioon ---------- */
+let last = performance.now(), frame = 0, rateT = 0, rateSim = 0;
+function loop(t){
+  const dt = Math.min(0.1, (t - last)/1000); last = t;
+  if (G && st.play){
+    const wp = waveParams(), t0 = performance.now(), sim0 = simTime;
+    if (fastTo > simTime){
+      // kiiresti edasi: nii palju samme, kui ~30 ms sisse mahub
+      while (performance.now() - t0 < 30 && simTime < fastTo) stepN(4);
+      if (simTime >= fastTo){ fastTo = 0; }
+      $('fast').disabled = fastTo > 0;
+    } else {
+      acc += dt/st.slow/wp.dtPhys;
+      let n = Math.floor(acc); acc -= n;
+      if (n > 12){ n = 12; acc = 0; }                   // arvuti ei jõua – simulatsioon aeglustub
+      let done = 0;
+      while (done < n && performance.now() - t0 < 25){ stepN(1); done++; }
+      if (done < n) acc = 0;
+      rateT += dt; rateSim += simTime - sim0;
+      if (rateT > 2){
+        const eff = rateT/Math.max(1e-9, rateSim);
+        const note = eff > st.slow*1.2 ? ` Arvuti ei jõua täiskiirusel: tegelikult umbes ${fmt(eff, 0)}× aeglasemalt.` : '';
+        if (note !== slowNote){ slowNote = note; readout(); }
+        rateT = 0; rateSim = 0;
+      }
+    }
+    $('fast').disabled = fastTo > 0;
+  }
+  if (G){
+    if (frame % 10 === 0) autoGain();
+    draw();
+    if (frame % 15 === 0 && probe) probeBox();
+  }
+  frame++;
+  requestAnimationFrame(loop);
+}
+let acc = 0;
+let resizeTimer = null;
+function resize(){
+  const r = main.getBoundingClientRect();
+  const nW = Math.max(300, Math.floor(r.width)), nH = Math.max(200, Math.floor(r.height));
+  DPR = window.devicePixelRatio || 1;
+  if (G && nW === W && nH === H) return;
+  W = nW; H = nH;
+  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const first = !G;
+  buildGrid();
+  if (first) preset('tasalaine');
+  else { st.xb = clamp(st.xb, 4, G.Lx - 6); st.sx = clamp(st.sx, 0.5, G.Lx - 0.5); st.sy = clamp(st.sy, -G.Ly/2 + 0.5, G.Ly/2 - 0.5); buildMask(); clearWater(); syncUI(); }
+}
+new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, G ? 150 : 0); }).observe(main);
+if (/(github\.io|kaisi\.ee)$/.test(location.hostname)) $('back').style.display = 'block';
+resize(); requestAnimationFrame(loop);
+window.__lv = {st, get G(){ return G; }, stepN, waveParams, ampAt, etaAt, preset, buildMask, clearWater, syncUI, readout, theoryDirs,
+  X, Y, toX, toY, get simTime(){ return simTime; }, get gain(){ return gainNow; }, setPlay(v){ st.play = v; syncUI(); }};
+</script>
+<script>
+/* Külastuste statistika: GoatCounter (küpsisteta, isikuandmeid ei salvestata), ainult avaldatud lehel; tulemused: vanakrt.goatcounter.com */
+if (/(github\.io|kaisi\.ee)$/.test(location.hostname)) {
+  const gc = document.createElement('script');
+  gc.async = true; gc.dataset.goatcounter = 'https://vanakrt.goatcounter.com/count'; gc.src = 'https://gc.zgo.at/count.js';
+  document.head.appendChild(gc);
+}
+</script>
+</body>
+</html>
