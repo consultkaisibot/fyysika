@@ -1,0 +1,21 @@
+{
+ "lt0": "Lainevann. Vaatame, kuidas seda simulatsiooni tunnis kasutada.",
+ "lt1": "Vasakus servas on lainetekitaja, tasalaine levib paremale. Aegluubi liuguriga saad lained aeglasemaks või kiiremaks teha. Nupp „Peata“ peatab pildi.",
+ "lt2": "Ülal on valmis katsed, samad nagu päris lainevannis. Valime kitsa pilu. Nupp „Kiiresti edasi“ kerib aega edasi, kuni lained on kogu vanni täitnud.",
+ "lt3": "Valget käepidet lohistades saad pilu laiemaks või kitsamaks teha. Tõket ennast saab lohistada külgsuunas.",
+ "lt4": "Allikaks võib valida ka ringlaine. Ringlaine allikat saab hiire või sõrmega lohistada.",
+ "lt5": "Lainepikkust muudad liuguriga. Selle all on kohe näha sagedus.",
+ "lt6": "Kahe pilu katses vali „Intensiivsus“. Siis on näha, kus lained on tugevad ja kus nad kustutavad teineteist. Kollased jooned on maksimumide ja punased miinimumide teoreetilised suunad.",
+ "lt7": "Kui viid hiire joonisele, näed paneelis selle koha lainete amplituudi ja kahe pilu korral käiguvahet. Telefonis tuleb joonist puudutada.",
+ "lt8": "Tulemuste all on valemid ja arvutatud nurgad. Kasutamise juhend ja mudeli kirjeldus on paneeli lõpus.",
+ "ls0": "Lainevann. Mis juhtub lainetega, kui nad kohtavad pilu või tõket?",
+ "ls1": "Tasalaine lainefrondid on sirged ja paralleelsed. Kahe naaberharja vahe on lainepikkus lambda. Sagedus on lainekiirus jagatud lainepikkusega: kakskümmend viis sentimeetrit sekundis jagatud kahe sentimeetriga on kaksteist koma viis hertsi.",
+ "ls2": "Punktallikast levib ringlaine. Mida kaugemale, seda nõrgem on laine, sest energia jaotub järjest pikemale ringile.",
+ "ls3": "Kui pilu on lainepikkusest kitsam, levib laine pilu taga kõigis suundades, nagu oleks pilu ise uus allikas. Lainete paindumist tõkke taha nimetatakse difraktsiooniks.",
+ "ls4": "Lainepikkusest palju laiem ava laseb laine läbi peaaegu sirge kimbuna. Laine paindub ainult kimbu servades.",
+ "ls5": "Lainepikkusest väiksemast tõkkest lähevad lained ümber ja tõkke taha varju peaaegu ei jää.",
+ "ls6": "Suure tõkke taha jääb vari. Difraktsioon on tugev ainult siis, kui ava või tõke on lainepikkusega samas suurusjärgus või sellest väiksem.",
+ "ls7": "Kahe kitsa pilu taga levib kaks ringlainet. Kus hari kohtub harjaga, laine tugevneb. Kus hari kohtub lohuga, kustutavad lained teineteist. See on interferents.",
+ "ls8": "Maksimumid on suundades, kus käiguvahe on täisarv lainepikkusi. Kui lainepikkus on kaks sentimeetrit ja pilude vahe viis sentimeetrit, on esimene maksimum kahekümne kolme koma kuue kraadi all.",
+ "ls9": "Kui lainepikkus suureneb kolme sentimeetrini, lähevad maksimumid üksteisest kaugemale. Esimene maksimum on nüüd kolmekümne kuue koma üheksa kraadi all."
+}

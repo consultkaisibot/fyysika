@@ -12,6 +12,8 @@ ffmpeg -i vana.mp4 -i uus.mp4 -filter_complex "[0:v]trim=0:LÕIGE,setpts=PTS-STA
 
 Ülejäänud 7 simulatsiooni vanade videote stsenaariume pole alles.
 
+**Lainevann** (11.12.2026): `lainevann_opetajale.js`, `lainevann_opilasele.js`, kõne `lainevann_clips.json` (lt0–lt8, ls0–ls9). Koordinaadid lõuendil `__lv.X(x)`, `__lv.Y(y)` (cm); pilt arvutatakse enne stseeni valmis funktsiooniga `settle` (`__lv.stepN`), et lained oleksid vanni täitnud.
+
 1. Kõne: Neurokõne (TartuNLP, kõneleja Mari). Klipid `<id>.wav` kausta `tools/video/clips/` (repos neid ei hoita). Claude'i pilvest API-le ei pääse – klipid tehakse Claude'i rakenduse sisseehitatud brauseris lehel neurokone.ee (fetch API-le, kokku zip, allalaadimine), zip tõstetakse kausta `Dokumendid\Neurokõne` (Kaia arvutis OneDrive: `OneDrive\Ülejäänud kataloogid\Dokumendid\Neurokõne`), mis ühendatakse sessiooniga („Add folder“). Allalaadimiste kausta ühendamist loakontroll ei luba.
 2. `node engine.js opetajale.js ../../magnetvali/video/opetajale.mp4` (Playwrighti tee on mootoris `/opt/npm-tools/node_modules/playwright`).
 3. Stseeni pikkus = max(toimingud, kõne + 0,9 s); logi `<väljund>.log.json` näitab stseenide algusi ja kõne lõppe.
