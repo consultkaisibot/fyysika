@@ -66,6 +66,7 @@
       <button data-s="plate">Tasaparalleelne plaat</button>
       <button data-s="prism">Prisma</button>
       <button data-s="fiber">Valgusjuht</button>
+      <button data-s="drop">Vihmapiisk (vikerkaar)</button>
     </div>
 
     <h2>Keskkonnad</h2>
@@ -88,12 +89,12 @@
     <div class="small" style="margin-bottom:6px">Murdumisnäitajad naatriumi kollase valguse (λ = 589 nm) jaoks.</div>
 
     <h2>Kiir ja geomeetria</h2>
-    <div class="row">
+    <div class="row" id="rowAlpha">
       <label>Langemisnurk α <input type="range" id="alpha" min="0" max="89.9" step="0.1" value="40"></label>
       <input type="number" id="alphaN" min="0" max="89.9" step="0.5" value="40"> <span class="unit">°</span>
     </div>
     <div class="small" id="signNote" style="margin:-4px 0 8px"></div>
-    <div style="margin-bottom:8px">
+    <div style="margin-bottom:8px" id="rowBeams">
       <div class="small" style="margin-bottom:4px">Paralleelsed kiired</div>
       <div class="types" id="beamBtns" style="grid-template-columns:1fr 1fr">
         <button data-b="one">1 kiir</button>
@@ -135,6 +136,27 @@
       <div class="row"><label>Läbimõõt <input type="number" id="fiberW" min="0.6" max="5" step="0.1" value="2.4"> <span class="unit">cm</span></label></div>
       <div class="small">Painutamiseks lohista valgusjuhil olevaid siniseid punkte. Valgus siseneb vasakust (punase rõngaga) otsast.</div>
     </div>
+    <div id="rowDrop">
+      <div class="small" style="margin-bottom:4px">Vaade</div>
+      <div class="types" id="dropViews" style="margin-bottom:8px">
+        <button data-dv="one">Üks kiir</button>
+        <button data-dv="many">Palju kiiri</button>
+        <button data-dv="sky">Vaatleja</button>
+      </div>
+      <div id="rowDropK" style="margin-bottom:8px">
+        <div class="small" style="margin-bottom:4px">Valguse teekond piisas</div>
+        <div class="types" id="dropKs" style="grid-template-columns:1fr 1fr">
+          <button data-k="1">1 sisepeegeldus (esimene vikerkaar)</button>
+          <button data-k="2">2 sisepeegeldust (teine vikerkaar)</button>
+        </div>
+      </div>
+      <button id="btnDescartes" style="width:100%;margin-bottom:8px">Vali vikerkaare kiir</button>
+      <div class="row" id="rowSun">
+        <label>Päikese kõrgus h <input type="range" id="sunH" min="0" max="60" step="0.5" value="15"></label>
+        <input type="number" id="sunHN" min="0" max="60" step="0.5" value="15"> <span class="unit">°</span>
+      </div>
+      <label class="chk" id="rowSecond"><input type="checkbox" id="optSecond" checked> Teine vikerkaar</label>
+    </div>
 
     <h2>Kuva</h2>
     <label class="chk"><input type="checkbox" id="optAngles" checked> Ristsirged ja nurgad</label>
@@ -157,7 +179,10 @@
       • Täisnurkse prisma (nurgad 45°, 90°, 45°) hüpotenuusi tahule langeb risti sisenenud kiir 45° nurga all. Klaasis (n = 1,52) on piirnurk 41,1°, seega toimub täielik sisepeegeldus ja kiire suund pöördub 90° (üks peegeldus) või 180° (kaks peegeldust, nagu binokli prismades). Paralleelsete kiirte järjekord pöördub.<br>
       • Prisma korral võib langev kiir olla ristsirge mõlemal pool: α &gt; 0 – kiir tuleb prisma aluse poolt, α &lt; 0 – tipu poolt.<br>
       • Valgusjuht: kiir jääb valgusjuhi sisse, kui langemisnurk külgpinnal on suurem kui piirnurk (sin α<sub>p</sub> = n<sub>väljas</sub>/n<sub>südamik</sub>). Liiga järsu painutuse korral langeb kiir külgpinnale väiksema nurga all ja osa valgusest väljub. Sirge valgusjuhi vastuvõtunurk: n₀·sin θ<sub>max</sub> = √(n<sub>südamik</sub>² − n<sub>väljas</sub>²). Joonis on tasapinnaline (2D) läbilõige.<br>
-      • Dispersioon on arvutatud Cauchy valemiga n(λ) = n<sub>D</sub> + B(1/λ² − 1/λ<sub>D</sub>²), kus B on materjalile ligikaudu sobiv konstant. Värvid on joonisel ligikaudsed.
+      • Dispersioon on arvutatud Cauchy valemiga n(λ) = n<sub>D</sub> + B(1/λ² − 1/λ<sub>D</sub>²), kus B on materjalile ligikaudu sobiv konstant. Värvid on joonisel ligikaudsed.<br>
+      • Vihmapiisk: päikesevalgus murdub piisa sisenedes, peegeldub piisa tagaküljelt (1 kord – esimene vikerkaar, 2 korda – teine) ja murdub väljudes. Piisa sees on kõik langemisnurgad võrdsed (β), sest kahe raadiuse ja kiire vahele jääb võrdhaarne kolmnurk. Kõrvalekaldenurk D = 2(α − β) + k·(180° − 2β), kus k on sisepeegelduste arv. Nurk päikesevastase suunaga θ = 180° − D (esimene vikerkaar) või θ = D − 180° (teine).<br>
+      • Vikerkaare kiir: esimese vikerkaare korral on θ suurim (vees u 42°), teise korral vähim (u 51°), kui cos²α = (n² − 1)/(k(k + 2)). Selle lähedal väljub palju kiiri peaaegu sama nurga all, seepärast on vikerkaar hele. Punase ja violetse valguse murdumisnäitaja on veidi erinev, seega ka θ: esimeses vikerkaares on punane väljas pool, teises sees pool. Vikerkaarte vahel on taevas tumedam (Aleksandri tume riba).<br>
+      • Vihmapiisa lähendused: joonis on tasapinnaline läbilõige ja piisk täpne ring (päris suured piisad on lapikud). Arvutus on geomeetrilise optikaga – esimese vikerkaare sisse tekkivaid nõrku lisakaari (interferents) ja päikeseketta laiust (u 0,5°) ei arvestata. Vaatleja vaates on piisad väga suurendatud ja vikerkaar on tegelikult ring ümber päikesevastase suuna.
     </div>
   </aside>
   <main id="main">
@@ -194,13 +219,19 @@ const st = {
     plate: {o:{mat:'air', n:1.000}, i:{mat:'crown', n:1.520}},
     prism: {o:{mat:'air', n:1.000}, i:{mat:'crown', n:1.520}},
     fiber: {o:{mat:'air', n:1.000}, i:{mat:'crown', n:1.520}, c:{mat:'custom', n:1.460}},
+    drop:  {o:{mat:'air', n:1.000}, i:{mat:'water', n:1.333}},
   },
   fiber: {pts:null, shape:'straight', w:2.4, clad:false, t:0.6},
+  // vihmapiisk: vaade, sisepeegelduste arv k, oma langemisnurk ja valge valguse valik (teistes stseenides jäävad omad)
+  drop: {view:'one', k:1, alpha:59.4, white:true, sunH:15, second:true},
+  alphaOther:40, whiteOther:false,
   prismType:'normal', beam:'one',
   drawMode:false,
 };
 const BEAMS = {one:[0], c3:[-0.5, 0, 0.5], w3:[-1.6, 0, 1.6], p5:[-2, -1, 0, 1, 2]};   // kiirte nihked (cm) risti kiirega
-const SIGNED = () => st.scene === 'prism' || st.scene === 'fiber';   // langemisnurk võib olla negatiivne
+const beamOffs = () => st.scene === 'drop' ? [0] : BEAMS[st.beam];   // vihmapiisal alati üks kiir
+const SIGNED = () => st.scene === 'prism' || st.scene === 'fiber' || st.scene === 'drop';   // langemisnurk võib olla negatiivne
+const DROP_R = 6;   // piisa raadius joonisel (cm), piisk on suurendatud
 
 /* ---------- abifunktsioonid ---------- */
 const comma = s => String(s).replace('.', ',');
@@ -243,6 +274,12 @@ function sceneGeom(){
     return {polys:[poly], pmed:['i'], edges:polyEdges(poly), Hp:[-5, top], nOut:[0,1], L:12};
   }
   if (st.scene === 'fiber') return fiberGeom();
+  if (st.scene === 'drop'){
+    // piisk on täpne ring (lõikepunktid arvutatakse analüütiliselt); polügoon on ainult joonistamiseks
+    const R = DROP_R, a = st.alpha*DEG, poly = [];
+    for (let k = 0; k < 180; k++){ const t = 2*Math.PI*k/180; poly.push([R*Math.cos(t), R*Math.sin(t)]); }
+    return {polys:[poly], pmed:['i'], edges:[], circle:{c:[0, 0], R}, Hp:[-R*Math.cos(a), R*Math.sin(a)], nOut:[-Math.cos(a), Math.sin(a)], L:0};
+  }
   if (st.prismType === 'rt90'){
     // täisnurk all vasakul: vasak tahk püstine, alumine rõhtne, hüpotenuus diagonaalis
     const h = 10, A = [-h/2, h/2], B = [-h/2, -h/2], C = [h/2, -h/2];
@@ -350,7 +387,9 @@ function inPoly(pt, poly){
   }
   return c;
 }
-function mediumAt(pt, g){ for (let k = 0; k < g.polys.length; k++) if (inPoly(pt, g.polys[k])) return g.pmed[k]; return 'o'; }
+function mediumAt(pt, g){
+  if (g.circle) return Math.hypot(pt[0] - g.circle.c[0], pt[1] - g.circle.c[1]) < g.circle.R ? 'i' : 'o';
+  for (let k = 0; k < g.polys.length; k++) if (inPoly(pt, g.polys[k])) return g.pmed[k]; return 'o'; }
 
 /* ---------- kiirte jälgimine ---------- */
 // Tagastab lõigud {a,b,I,depth,main} ja põhikiire sündmused {p, nrm, i, t (või null TIR), n1, n2, R}
@@ -359,8 +398,10 @@ function trace(origin, dir, lam, opts){
   const segs = [], events = [];
   const edges = g.edges;
   const maxDepth = st.scene === 'fiber' ? 600 : 10;
-  function step(o, d, I, depth, isMain){
-    if (depth > maxDepth || I < 0.02 || segs.length > 4000) return;
+  function step(o, d, I, depth, isMain, nRef){
+    // vihmapiisa põhikiir (vikerkaare teekond) joonistatakse alati, ka kui sellele jääb alla 2% valgusest
+    const keep = isMain && g.circle;
+    if (depth > maxDepth || (I < 0.02 && !keep) || segs.length > 4000) return;
     // lähim lõikepunkt
     let best = null;
     for (const E of edges){
@@ -373,6 +414,17 @@ function trace(origin, dir, lam, opts){
       if (u < -1e-9 || u > 1 + 1e-9) continue;
       const el = Math.hypot(ex, ey);
       best = {t, u, E, fn:[-ey/el, ex/el]};
+    }
+    if (g.circle){                                                       // piisk: kiire ja ringjoone lõikepunkt
+      const C = g.circle, ox = o[0] - C.c[0], oy = o[1] - C.c[1];
+      const b = ox*d[0] + oy*d[1], disc = b*b - (ox*ox + oy*oy - C.R*C.R);
+      if (disc > 0){
+        const sq = Math.sqrt(disc);
+        for (const t of [-b - sq, -b + sq]) if (t > 1e-7){
+          if (!best || t < best.t) best = {t, u:0, E:{tag:'drop'}, fn:[(ox + d[0]*t)/C.R, (oy + d[1]*t)/C.R]};
+          break;
+        }
+      }
     }
     if (!best){ segs.push({a:o, b:[o[0] + d[0]*200, o[1] + d[1]*200], I, depth, main:isMain, inf:true}); return; }
     const p = [o[0] + d[0]*best.t, o[1] + d[1]*best.t];
@@ -401,22 +453,33 @@ function trace(origin, dir, lam, opts){
     const tag = best.E.tag;
     if (k < 0){
       if (isMain) events.push({p, nrm, i:iAng, t:null, n1, n2, R:1, dir:d, out:r, tag, from:k1, to:k2});
-      step(p, r, I, depth + 1, isMain);
+      step(p, r, I, depth + 1, isMain, nRef + (k1 === 'i' ? 1 : 0));
       return;
     }
     const ct = Math.sqrt(k);
     const tdir = [eta*d[0] + (eta*ci - ct)*nrm[0], eta*d[1] + (eta*ci - ct)*nrm[1]];
     const rs = (n1*ci - n2*ct)/(n1*ci + n2*ct), rp = (n2*ci - n1*ct)/(n2*ci + n1*ct);
     const R = (rs*rs + rp*rp)/2;
+    if (isMain && g.circle && k1 === 'i' && nRef < st.drop.k){
+      // vihmapiisk: põhikiir peegeldub piisa sisepinnalt k korda (vikerkaare teekond), läbiv osa on kõrvalharu
+      events.push({p, nrm, i:iAng, t:null, reflForced:true, n1, n2, R, dir:d, out:r, tag, from:k1, to:k2});
+      step(p, r, I*R, depth + 1, true, nRef + 1);
+      if (opts.refl) step(p, tdir, I*(1 - R), depth + 1, false, 0);
+      return;
+    }
     if (isMain) events.push({p, nrm, i:iAng, t:Math.acos(Math.min(1, ct)), n1, n2, R, dir:d, out:tdir, tag, from:k1, to:k2});
-    step(p, tdir, I*(1 - R), depth + 1, isMain);
-    if (opts.refl) step(p, r, I*R, depth + 1, false);
+    step(p, tdir, I*(1 - R), depth + 1, isMain, nRef);
+    if (opts.refl) step(p, r, I*R, depth + 1, false, 0);
   }
-  step(origin, dir, 1, 0, true);
+  step(origin, dir, 1, 0, true, 0);
   return {segs, events};
 }
 function sourceRay(){
   const g = sceneGeom();
+  if (st.scene === 'drop'){
+    // päikesevalgus tuleb vasakult rõhtsalt; kiire kõrgus määrab langemisnurga: sin α = y/R
+    return {g, S:[-W/2/st.S + 1.6, g.Hp[1]], dir:[1, 0], th:Math.PI};
+  }
   // allikas on alati vasakul pool ristsirget: ülal vastupäeva, all päripäeva
   const sgn = (st.scene === 'iface' && st.below) ? -1 : 1;
   const th = Math.atan2(g.nOut[1], g.nOut[0]) + sgn*st.alpha*DEG;
@@ -447,7 +510,7 @@ function label(x, y, text, color, size){
 }
 function drawSeg(s, color, baseW){
   const ax = X(s.a[0]), ay = Y(s.a[1]), bx = X(s.b[0]), by = Y(s.b[1]);
-  const a = Math.max(0.15, Math.min(1, s.I));
+  const a = (s.main && st.scene === 'drop') ? 1 : Math.max(0.15, Math.min(1, s.I));
   const w = baseW * (s.main ? 1 : 0.8);
   line(ax, ay, bx, by, color, w, null, a);
   const L = Math.hypot(bx - ax, by - ay);
@@ -500,6 +563,9 @@ function drawMedia(g){
     ctx.fillText('väljas: ' + nm(M.o), 14, 14);
     ctx.fillText('valgusjuht: ' + nm(M.i), 14, 32);
     if (st.fiber.clad) ctx.fillText('kate: n = ' + comma(M.c.n.toFixed(3)), 14, 50);
+  } else if (st.scene === 'drop'){
+    ctx.fillText(nm(M.o), 14, 14); ctx.fillText('piisk: ' + nm(M.i), 14, 32);
+    ctx.font = '12px system-ui, sans-serif'; ctx.fillStyle = '#64748b'; ctx.fillText('(piisk on suurendatud)', 14, 50);
   } else if (g.labelAt){
     ctx.fillText(nm(M.o), 14, 14); ctx.fillText('prisma: ' + nm(M.i), 14, 32);
   } else {
@@ -510,7 +576,7 @@ function drawMedia(g){
 function drawSource(S, dir){
   const x = X(S[0]), y = Y(S[1]);
   const ang = Math.atan2(-dir[1], dir[0]);
-  const offs = BEAMS[st.beam], lo = Math.min(...offs)*st.S, hi = Math.max(...offs)*st.S;
+  const offs = beamOffs(), lo = Math.min(...offs)*st.S, hi = Math.max(...offs)*st.S;
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
   // maailmas on nihe +o kiirest vasakul (vastupäeva); pööratud ekraanikoordinaatides on see −o
   ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-34, -hi - 9, 36, hi - lo + 18, 4) : ctx.rect(-34, -hi - 9, 36, hi - lo + 18); ctx.fill();
@@ -533,6 +599,8 @@ function draw(){
     $('readout').innerHTML = '<div class="small">Joonista uus valgusjuht: vea joon ühest otsast teise. Valgus siseneb joone algusest.</div>';
     return;
   }
+  if (st.scene === 'drop' && st.drop.view === 'many'){ drawDropMany(); return; }
+  if (st.scene === 'drop' && st.drop.view === 'sky'){ drawSky(); return; }
   const {g, S, dir} = sourceRay();
   drawMedia(g);
   const M = st.med[st.scene];
@@ -558,7 +626,7 @@ function draw(){
   }
   // kiired (paralleelse kimbu korral iga kiir eraldi; nurgad ja tulemused keskmise kiire järgi)
   const perp = [-dir[1], dir[0]];
-  const starts = BEAMS[st.beam].map(o => [S[0] + perp[0]*o, S[1] + perp[1]*o]);
+  const starts = beamOffs().map(o => [S[0] + perp[0]*o, S[1] + perp[1]*o]);
   if (st.white){
     // langev valge kiir ühe joonena, edasi iga lainepikkus eraldi
     for (const S0 of starts){
@@ -569,7 +637,7 @@ function draw(){
       drawSeg(trace(S0, dir, null, {refl:false}).segs[0], '#334155', 3);
     }
   } else {
-    const all = starts.map((S0, k) => BEAMS[st.beam][k] === 0 ? res : trace(S0, dir, null, {refl: st.refl}));
+    const all = starts.map((S0, k) => beamOffs()[k] === 0 ? res : trace(S0, dir, null, {refl: st.refl}));
     for (const r of all) for (const s of r.segs.filter(s => !s.main)) drawSeg(s, '#dc2626', 2.4);
     for (const r of all) for (const s of r.segs.filter(s => s.main)) drawSeg(s, '#dc2626', 2.8);
   }
@@ -587,9 +655,20 @@ function draw(){
     });
   }
   if (st.scene === 'fiber') drawFiberUI(g);
+  if (st.scene === 'drop' && st.angles){
+    // väljuva kiire nurk θ päikesevastase suunaga (= nurk väljuva kiire ja päikese poole suuna vahel)
+    const last = res.segs.filter(q => q.main).pop();
+    if (last && last.inf && res.events.length === st.drop.k + 2){
+      const p = last.a, ux = last.b[0] - p[0], uy = last.b[1] - p[1], ul = Math.hypot(ux, uy);
+      line(X(p[0]), Y(p[1]), X(p[0] - 4), Y(p[1]), '#7c3aed', 1.4, [5, 4]);
+      const ly = Y(p[1]) + (uy > 0 ? 12 : -12);                       // silt sellele poole, kus kaart pole
+      label(X(p[0] - 4) - 4, ly, 'päikese poole', '#7c3aed', 11); placedLabels.push({x:X(p[0] - 4) - 4, y:ly, w:80});
+      arc(p, [-1, 0], [ux/ul, uy/ul], 2.9, '#7c3aed', 'θ = ' + fmt(Math.acos(-ux/ul)/DEG) + '°');
+    }
+  }
   drawSource(S, dir);
   // täieliku sisepeegelduse märge
-  const tir = res.events.find(ev => ev.t === null && !ev.absorbed);
+  const tir = res.events.find(ev => ev.t === null && !ev.absorbed && !ev.reflForced);
   if (tir && st.scene !== 'fiber') label(X(tir.p[0]) + 70, Y(tir.p[1]) + 22, 'täielik sisepeegeldus', '#b45309', 13);
   readout(res, g);
 }
@@ -613,8 +692,239 @@ function drawFiberUI(g){
   }
 }
 
+/* ---------- vihmapiisk ja vikerkaar ---------- */
+// suhteline murdumisnäitaja (piisk / ümbrus) lainepikkusel λ (null – kollane valgus)
+const dropN = lam => nAt(st.med.drop.i, lam)/nAt(st.med.drop.o, lam);
+// kiir langemisnurgaga a, k sisepeegeldust: kõrvalekaldenurk D ja nurk päikesevastase suunaga θ (radiaanides)
+function dropAngles(a, n, k){
+  const b = Math.asin(Math.sin(a)/n), D = 2*(a - b) + k*(Math.PI - 2*b);
+  return {b, D, theta: Math.acos(Math.max(-1, Math.min(1, -Math.cos(D))))};
+}
+// vikerkaare (Descartes'i) kiir: dθ/dα = 0, kui cos²α = (n² − 1)/(k(k + 2)); null, kui sellist kiirt pole
+function rainbowRay(n, k){
+  const c2 = (n*n - 1)/(k*(k + 2));
+  if (!(c2 > 0 && c2 < 1)) return null;
+  const a = Math.acos(Math.sqrt(c2));
+  return {a, ...dropAngles(a, n, k)};
+}
+function drawDropMany(){
+  const g = sceneGeom(); drawMedia(g);
+  const k = st.drop.k, N = 20, R = DROP_R, x0 = -W/2/st.S;
+  const lams = st.white ? WAVES : [null];
+  // langevad paralleelsed kiired piisa ülemisse poolde, võrdsete vahedega
+  const ys = []; for (let j = 0; j < N; j++) ys.push(R*(j + 0.5)/N);
+  for (const y of ys) line(X(x0), Y(y), X(-Math.sqrt(R*R - y*y)), Y(y), st.white ? '#334155' : '#dc2626', 1.4, null, 0.8);
+  for (const lam of lams){
+    const col = lam ? wavelengthRGB(lam) : '#dc2626';
+    for (const y of ys){
+      const r = trace([x0, y], [1, 0], lam, {refl:false});
+      for (const s of r.segs) if (s.depth > 0) line(X(s.a[0]), Y(s.a[1]), X(s.b[0]), Y(s.b[1]), col, 1.2, null, s.inf ? 0.75 : 0.45);
+    }
+  }
+  // vikerkaare kiir (kollasel valgusel üks, valgel punane ja violetne)
+  const hl = st.white ? [700, 400] : [null];
+  hl.forEach((lam, j) => {
+    const rb = rainbowRay(dropN(lam), k); if (!rb) return;
+    const y = R*Math.sin(rb.a), col = lam ? wavelengthRGB(lam) : '#dc2626';
+    line(X(x0), Y(y), X(-R*Math.cos(rb.a)), Y(y), st.white ? '#334155' : col, 3);
+    const r = trace([x0, y], [1, 0], lam, {refl:false});
+    for (const s of r.segs) if (s.depth > 0) drawSeg(s, col, 3);
+    const last = r.segs[r.segs.length - 1];
+    if (st.angles && last && last.inf){
+      const p = last.a, ux = last.b[0] - p[0], uy = last.b[1] - p[1], ul = Math.hypot(ux, uy);
+      if (j === 0){ line(X(p[0]), Y(p[1]), X(p[0] - 4), Y(p[1]), '#7c3aed', 1.4, [5, 4]); const ly = Y(p[1]) + (uy > 0 ? 12 : -12); label(X(p[0] - 4) - 4, ly, 'päikese poole', '#7c3aed', 11); placedLabels.push({x:X(p[0] - 4) - 4, y:ly, w:80}); }
+      arc(p, [-1, 0], [ux/ul, uy/ul], 2.4 + j*1.2, j ? '#6d28d9' : '#7c3aed', 'θ = ' + fmt(rb.theta/DEG) + '°');
+    }
+  });
+  drawHist(k);
+  dropReadoutMany();
+}
+// väljuvate kiirte jaotus nurga θ järgi (4000 kiirt võrdsete vahedega, analüütiliselt)
+function drawHist(k){
+  const bw = Math.min(280, W*0.42), bh = Math.min(150, H*0.25), x0 = W - bw - 10, y0 = H - bh - 10;   // paremal all: sinna väljuvaid vikerkaare kiiri ei jõua
+  const lo = k === 1 ? 0 : 40, hi = lo + 60, step = 0.5, nb = (hi - lo)/step;
+  const lams = st.white ? WAVES : [null], NR = 4000;
+  const hists = lams.map(lam => {
+    const n = dropN(lam), c = new Array(nb).fill(0);
+    for (let i = 0; i < NR; i++){
+      const th = dropAngles(Math.asin((i + 0.5)/NR), n, k).theta/DEG, b = Math.floor((th - lo)/step);
+      if (b >= 0 && b < nb) c[b]++;
+    }
+    return c;
+  });
+  const mx = Math.max(1, ...hists.map(c => Math.max(...c)));
+  ctx.save();
+  ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+  ctx.fillRect(x0, y0, bw, bh); ctx.strokeRect(x0 + 0.5, y0 + 0.5, bw - 1, bh - 1);
+  ctx.font = '600 11.5px system-ui, sans-serif'; ctx.fillStyle = '#1f2937'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('Kiirte arv nurga θ järgi', x0 + 8, y0 + 6);
+  const px = x0 + 12, pw = bw - 30, py = y0 + 24, ph = bh - 46;
+  const xs = th => px + (th - lo)/(hi - lo)*pw;
+  ctx.strokeStyle = '#94a3b8'; ctx.beginPath(); ctx.moveTo(px, py + ph); ctx.lineTo(px + pw, py + ph); ctx.stroke();
+  ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = '#64748b'; ctx.textAlign = 'center';
+  for (let t = lo; t <= hi; t += 10){ ctx.beginPath(); ctx.moveTo(xs(t), py + ph); ctx.lineTo(xs(t), py + ph + 3); ctx.stroke(); ctx.fillText(t + '°', xs(t), py + ph + 5); }
+  hists.forEach((c, j) => {
+    ctx.strokeStyle = lams[j] ? wavelengthRGB(lams[j]) : '#dc2626'; ctx.lineWidth = 1.5; ctx.beginPath();
+    c.forEach((v, b) => { const x = xs(lo + (b + 0.5)*step), y = py + ph - v/mx*ph; b ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+function drawSky(){
+  const L = skyLayout(), h = st.drop.sunH*DEG, k2 = st.drop.second;
+  const {gy, ex, ey, xc, Dc} = L;
+  // taevas ja maa
+  const sky = ctx.createLinearGradient(0, 0, 0, gy);
+  sky.addColorStop(0, '#9cc7ea'); sky.addColorStop(1, '#dbeafe');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, gy);
+  ctx.fillStyle = '#bbd7a4'; ctx.fillRect(0, gy, W, H - gy);
+  ctx.strokeStyle = '#5b7f45'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+  const yAt = e => ey - Dc*Math.tan(e);                       // vihmasaju punkt, mis on nurga e all silmapiirist kõrgemal
+  const th1 = lam => { const r = rainbowRay(dropN(lam), 1); return r ? r.theta : null; };
+  const th2 = lam => { const r = rainbowRay(dropN(lam), 2); return r ? r.theta : null; };
+  const top = 18, cw = 11;
+  // vihmasadu (hall triip) ja heledus: vikerkaare sees heledam, vikerkaarte vahel tume riba
+  const clipY = y => Math.max(top, Math.min(gy, y));
+  ctx.fillStyle = 'rgba(100,116,139,.22)'; ctx.fillRect(xc - cw, top, 2*cw, gy - top);
+  const v1 = th1(400), r1 = th1(700), r2 = th2(700), v2 = th2(400);
+  if (v1 !== null){ const y = clipY(yAt(v1 - h)); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(xc - cw, y, 2*cw, gy - y); }
+  if (k2 && r1 !== null && r2 !== null){ const ya = clipY(yAt(r2 - h)), yb = clipY(yAt(r1 - h)); ctx.fillStyle = 'rgba(30,41,59,.30)'; ctx.fillRect(xc - cw, ya, 2*cw, yb - ya); }
+  ctx.strokeStyle = 'rgba(71,85,105,.55)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 70; i++){
+    const x = xc - cw + ((i*37) % 23)/23*2*cw, y = top + ((i*53) % 97)/97*(gy - top - 10);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 1.5, y + 7); ctx.stroke();
+  }
+  // vikerkaare värvid vihmasajul
+  const band = th => { for (let lam = 400; lam < 700; lam += 5){
+    const ta = th(lam), tb = th(lam + 5); if (ta === null || tb === null) continue;
+    const ya = yAt(ta - h), yb = yAt(tb - h); const y0 = clipY(Math.min(ya, yb)), y1 = clipY(Math.max(ya, yb));
+    if (y1 > y0){ ctx.fillStyle = wavelengthRGB(lam + 2.5); ctx.fillRect(xc - cw, y0, 2*cw, Math.max(1, y1 - y0) + 0.5); } } };
+  band(th1); if (k2) band(th2);
+  // päike ja päikesevastane suund
+  const dx = Math.cos(h), dy = Math.sin(h);                   // päikesevalguse suund ekraanil (paremale alla)
+  const rs = Math.min((ex - 20)/Math.max(1e-6, dx), (ey - 20)/Math.max(1e-6, dy));
+  const sx = ex - dx*rs, sy = ey - dy*rs;
+  // päikesevastane suund jätkub ka maa alla (päikesevastane punkt on päeval silmapiiri all)
+  const tEnd = Math.min((xc - ex)/dx, dy > 1e-6 ? (H - 6 - ey)/dy : Infinity);
+  line(sx, sy, ex + dx*tEnd, ey + dy*tEnd, '#7c3aed', 1.4, [6, 5]);
+  ctx.save(); ctx.font = '600 11px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.9)';
+  const lxA = ex + dx*tEnd - 4, lyA = Math.min(H - 16, ey + dy*tEnd + 4);
+  ctx.strokeText('päikesevastane suund', lxA, lyA); ctx.fillStyle = '#7c3aed'; ctx.fillText('päikesevastane suund', lxA, lyA); ctx.restore();
+  line(ex, ey, xc, ey, '#64748b', 1, [3, 4]);
+  label(xc - cw - 34, ey - 9, 'silmapiir', '#64748b', 11);
+  ctx.save(); ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(sx, sy, 13, 0, 2*Math.PI); ctx.fill(); ctx.stroke();
+  for (let i = 0; i < 8; i++){ const a = i*Math.PI/4; ctx.beginPath(); ctx.moveTo(sx + 16*Math.cos(a), sy + 16*Math.sin(a)); ctx.lineTo(sx + 21*Math.cos(a), sy + 21*Math.sin(a)); ctx.stroke(); }
+  ctx.restore();
+  // valitud piisad: päikesevalgus sisse, kõik värvid välja; silma jõuab ainult üks värv
+  const drops = [];
+  if (v1 !== null){ drops.push({e:r1 - h, th:th1, col:700}); drops.push({e:v1 - h, th:th1, col:400}); }
+  if (k2 && r2 !== null){ drops.push({e:r2 - h, th:th2, col:700}); drops.push({e:v2 - h, th:th2, col:400}); }
+  for (const D of drops){
+    const py = yAt(D.e); if (py < top || py > gy - 3) continue;
+    const t0 = Math.min(xc/dx, dy > 1e-6 ? py/dy : Infinity);
+    line(xc - dx*t0, py - dy*t0, xc, py, 'rgba(202,138,4,.55)', 1.4);
+    for (const lam of WAVES){
+      const e = D.th(lam) - h, len = (xc - ex + 18)/Math.cos(e);
+      line(xc, py, xc - Math.cos(e)*len, py + Math.sin(e)*len, wavelengthRGB(lam), lam === D.col ? 2.6 : 1, null, lam === D.col ? 1 : 0.45);
+    }
+    ctx.save(); ctx.beginPath(); ctx.arc(xc, py, 5, 0, 2*Math.PI); ctx.fillStyle = '#e0f2fe'; ctx.fill(); ctx.strokeStyle = '#1e3a5f'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+  }
+  // nurgad vaatleja juures (päikesevastasest suunast)
+  const angArc = (th, r, txt, col) => {
+    const e = th - h;
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ex, ey, r, -e, h); ctx.stroke(); ctx.restore();
+    const m = (h - e)/2; label(ex + (r + 26)*Math.cos(m), ey + (r + 10)*Math.sin(m), txt, col, 12);
+  };
+  if (r1 !== null) angArc(r1, 46, fmt(r1/DEG) + '°', '#b91c1c');
+  if (k2 && r2 !== null) angArc(r2, 76, fmt(r2/DEG) + '°', '#7f1d1d');
+  // vaatleja
+  ctx.save(); ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(ex - 3, ey, 6, 0, 2*Math.PI); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ex - 3, ey + 6); ctx.lineTo(ex - 3, gy - 9); ctx.moveTo(ex - 3, gy - 9); ctx.lineTo(ex - 8, gy); ctx.moveTo(ex - 3, gy - 9); ctx.lineTo(ex + 2, gy); ctx.stroke();
+  ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(ex + 1, ey - 1, 1.6, 0, 2*Math.PI); ctx.fill(); ctx.restore();
+  label(ex, gy + 12, 'vaatleja', '#1f2937', 11);
+  if (k2 && r1 !== null && r2 !== null){
+    const ym = (clipY(yAt(r1 - h)) + clipY(yAt(r2 - h)))/2;
+    if (yAt(r1 - h) > top + 6) { ctx.save(); ctx.font = '600 11px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.strokeText('tume riba', xc - cw - 5, ym); ctx.fillStyle = '#1e293b'; ctx.fillText('tume riba', xc - cw - 5, ym); ctx.restore(); }
+  }
+  dropReadoutSky();
+}
+function skyLayout(){
+  const gy = Math.round(H*0.86), ey = gy - 24;
+  const need = Math.tan((st.drop.second ? 55 : 44)*DEG);    // päike silmapiiril: vikerkaare ülemine serv on kõige kõrgemal
+  const Dc = Math.max(80, Math.min(W*0.72, (ey - 26)/need));
+  const ex = Math.max(52, (W - Dc)/2 - 8);
+  return {gy, ey, ex, xc: ex + Dc, Dc};
+}
+function dropRbLine(k){
+  const ry = rainbowRay(dropN(700), k), vy = rainbowRay(dropN(400), k), yy = rainbowRay(dropN(null), k);
+  if (!yy) return `<div class="warn">Selle murdumisnäitaja korral (n = ${fmt(dropN(null), 3)}) vikerkaare kiirt ${k === 1 ? 'esimese' : 'teise'} vikerkaare jaoks ei teki.</div>`;
+  let h = `<div style="margin-top:4px">Vikerkaare kiir: α = ${fmt(yy.a/DEG)}°, <b>θ = ${fmt(yy.theta/DEG)}°</b> (${k === 1 ? 'suurim' : 'vähim'} võimalik)</div>`;
+  if (st.white && ry && vy) h += `<div>Punane (700 nm) <b>θ = ${fmt(ry.theta/DEG)}°</b>, violetne (400 nm) <b>θ = ${fmt(vy.theta/DEG)}°</b> → vikerkaare laius ${fmt(Math.abs(ry.theta - vy.theta)/DEG)}°, punane on ${ry.theta > vy.theta ? 'väljas' : 'sees'} pool</div>`;
+  return h;
+}
+function dropReadout(res){
+  const k = st.drop.k, n = dropN(null), a = Math.abs(st.alpha)*DEG, ev = res.events;
+  let h = `<div><b>${k === 1 ? '1 sisepeegeldus – esimene vikerkaar' : '2 sisepeegeldust – teine vikerkaar'}</b></div>`;
+  const A = dropAngles(a, n, k);
+  h += `<div>Langemisnurk <b>α = ${fmt(Math.abs(st.alpha))}°</b>, murdumisnurk <b>β = ${fmt(A.b/DEG)}°</b></div>`;
+  h += `<div class="small">sin α = n·sin β, n = ${fmt(n, 3)}. Kiire kõrgus piisa keskjoonest y = R·sin α = ${fmt(Math.sin(a), 3)}·R</div>`;
+  h += `<table>`;
+  ev.slice(0, 5).forEach((e, j) => {
+    const what = j === 0 ? 'sisenemine' : (e.reflForced ? 'peegeldus' : 'väljumine'), s = '₁₂₃₄₅'[j];
+    h += `<tr><td>${j + 1}. ${what}</td><td>α${s} = ${fmt(e.i/DEG)}°</td><td>${e.t !== null ? 'β' + s + ' = ' + fmt(e.t/DEG) + '°' : ''}</td></tr>`;
+  });
+  h += `</table><div class="small">Piisa sees on kõik langemisnurgad võrdsed (= β).</div>`;
+  const last = res.segs.filter(q => q.main).pop();
+  if (last && last.inf && ev.length === k + 2){
+    h += `<div style="margin-top:4px">Kõrvalekaldenurk <b>D = ${fmt(A.D/DEG)}°</b></div>`;
+    h += `<div class="small">D = 2(α − β) + ${k}·(180° − 2β) = 2·${fmt((a - A.b)/DEG)}° + ${k}·${fmt(180 - 2*A.b/DEG)}°</div>`;
+    h += `<div>Nurk päikesevastase suunaga <b>θ = ${fmt(A.theta/DEG)}°</b> <span class="small">(${k === 1 ? '180° − D' : 'D − 180°'})</span></div>`;
+    h += `<div class="small">Sellele teele jääb ${fmt(last.I*100, last.I < 0.01 ? 2 : 1)}% langevast valgusest (Fresneli valemid).</div>`;
+  }
+  h += dropRbLine(k);
+  if (st.white){
+    const tr = dropAngles(a, dropN(700), k).theta, tv = dropAngles(a, dropN(400), k).theta;
+    h += `<div class="small">Selle α korral: punane θ = ${fmt(tr/DEG, 2)}°, violetne θ = ${fmt(tv/DEG, 2)}°</div>`;
+  }
+  return h;
+}
+function dropReadoutMany(){
+  const k = st.drop.k, yy = rainbowRay(dropN(null), k);
+  let h = `<div><b>${k === 1 ? '1 sisepeegeldus – esimene vikerkaar' : '2 sisepeegeldust – teine vikerkaar'}</b></div>`;
+  h += `<div class="small">Piisa ülemisse poolde langeb 20 paralleelset kiirt võrdsete vahedega (alumine pool on sümmeetriline). Paksem joon on vikerkaare kiir.</div>`;
+  if (yy){
+    h += `<div style="margin-top:4px">Kiired, mis tabavad piiska α ≈ ${fmt(yy.a/DEG, 0)}° lähedal, väljuvad peaaegu sama nurga all <b>θ ≈ ${fmt(yy.theta/DEG)}°</b>. Selles suunas on valgust kõige rohkem – seal näeme heledat kaart.</div>`;
+    h += `<div class="small">${k === 1 ? `Ükski kiir ei välju suurema nurga all kui ${fmt(yy.theta/DEG)}°, seepärast on taevas väljaspool vikerkaart tumedam.` : `Ükski kiir ei välju väiksema nurga all kui ${fmt(yy.theta/DEG)}°, seepärast on taevas teisest vikerkaarest sees pool tumedam.`}</div>`;
+  }
+  h += dropRbLine(k);
+  h += `<div class="small" style="margin-top:4px">Graafik: 4000 võrdsete vahedega kiire väljumisnurgad (samm 0,5°). Kiirte arvu tipp ongi vikerkaar${st.white ? '; iga värvi tipp on veidi erineva nurga juures' : ''}.</div>`;
+  $('readout').innerHTML = h;
+}
+function dropReadoutSky(){
+  const hs = st.drop.sunH, r1 = rainbowRay(dropN(700), 1), v1 = rainbowRay(dropN(400), 1), r2 = rainbowRay(dropN(700), 2), v2 = rainbowRay(dropN(400), 2);
+  let h = `<div>Päikese kõrgus <b>h = ${fmt(hs)}°</b>. Päike on vaatleja selja taga, vihm tema ees.</div>`;
+  const part = (name, rr, vv) => {
+    if (!rr || !vv) return `<div class="warn">${name}: selle murdumisnäitajaga vikerkaart ei teki.</div>`;
+    const tr = rr.theta/DEG, tv = vv.theta/DEG, hi = Math.max(tr, tv) - hs;
+    let s = `<div style="margin-top:4px"><b>${name}</b>: punane θ = ${fmt(tr)}°, violetne θ = ${fmt(tv)}°</div>`;
+    s += hi <= 0 ? `<div class="warn">Jääb täielikult silmapiiri alla – maapinnalt seda ei näe.</div>`
+                 : `<div class="small">Ülemine serv on ${fmt(hi)}° silmapiirist kõrgemal${Math.min(tr, tv) - hs < 0 ? ' (alumine serv on silmapiiri all)' : ''}.</div>`;
+    return s;
+  };
+  h += part('Esimene vikerkaar', r1, v1);
+  if (st.drop.second) h += part('Teine vikerkaar', r2, v2);
+  if (st.drop.second && r1 && r2) h += `<div class="small">Vikerkaarte vahel on tume riba (laius ${fmt((r2.theta - r1.theta)/DEG)}°): sinna ei saada valgust ükski piisk ei ühe ega kahe sisepeegeldusega.</div>`;
+  h += `<div class="small" style="margin-top:4px">Igast piisast väljuvad kõik värvid, kuid silma jõuab ainult see värv, mille θ vastab piisa asukohale. Seepärast tuleb punane valgus kõrgematelt ja violetne madalamatelt piiskadelt (teises vikerkaares vastupidi).</div>`;
+  h += `<div class="small">Vikerkaar on tegelikult ring nurgaga θ ümber päikesevastase suuna; joonisel on selle püstine läbilõige.</div>`;
+  $('readout').innerHTML = h;
+}
+
 /* ---------- näidud ---------- */
 function readout(res, g){
+  if (st.scene === 'drop'){ $('readout').innerHTML = dropReadout(res); return; }
   const M = st.med[st.scene], ev = res.events;
   const nO = M.o.n, nI = M.i.n;
   let h = '';
@@ -756,7 +1066,19 @@ function syncUI(){
   $('matO').value = M.o.mat; $('matI').value = M.i.mat;
   $('nO').value = M.o.n; $('nI').value = M.i.n;
   $('nO').disabled = M.o.mat !== 'custom'; $('nI').disabled = M.i.mat !== 'custom';
-  const L = {iface:['Ülemine keskkond', 'Alumine keskkond'], plate:['Ümbritsev keskkond', 'Plaadi materjal'], prism:['Ümbritsev keskkond', 'Prisma materjal'], fiber:['Ümbritsev keskkond', 'Valgusjuhi materjal (südamik)']}[st.scene];
+  const L = {iface:['Ülemine keskkond', 'Alumine keskkond'], plate:['Ümbritsev keskkond', 'Plaadi materjal'], prism:['Ümbritsev keskkond', 'Prisma materjal'], fiber:['Ümbritsev keskkond', 'Valgusjuhi materjal (südamik)'], drop:['Ümbritsev keskkond', 'Piisa materjal']}[st.scene];
+  const DR = st.scene === 'drop', DV = st.drop.view;
+  $('rowDrop').style.display = DR ? 'block' : 'none';
+  $('rowAlpha').style.display = !DR || DV === 'one' ? 'flex' : 'none';
+  $('rowBeams').style.display = DR ? 'none' : 'block';
+  $('rowDropK').style.display = DV !== 'sky' ? 'block' : 'none';
+  $('btnDescartes').style.display = DV === 'one' ? 'block' : 'none';
+  $('rowSun').style.display = DV === 'sky' ? 'flex' : 'none';
+  $('rowSecond').style.display = DV === 'sky' ? 'flex' : 'none';
+  $('sunH').value = st.drop.sunH; $('sunHN').value = st.drop.sunH; $('optSecond').checked = st.drop.second;
+  $('optWhite').checked = st.white;
+  document.querySelectorAll('#dropViews button').forEach(b => b.classList.toggle('on', b.dataset.dv === DV));
+  document.querySelectorAll('#dropKs button').forEach(b => b.classList.toggle('on', +b.dataset.k === st.drop.k));
   $('lblO').textContent = L[0]; $('lblI').textContent = L[1];
   $('rowD').style.display = st.scene === 'plate' ? 'flex' : 'none';
   $('rowPhi').style.display = st.scene === 'prism' && st.prismType === 'normal' ? 'flex' : 'none';
@@ -774,13 +1096,27 @@ function syncUI(){
   $('btnDraw').textContent = st.drawMode ? '✖ Loobu (too eelmine valgusjuht tagasi)' : '✏️ Joonista valgusjuht ise';
   if (!SIGNED() && st.alpha < 0) st.alpha = -st.alpha;
   $('alpha').min = $('alphaN').min = SIGNED() ? -89.9 : 0;
-  $('signNote').textContent = st.scene === 'prism' && st.prismType !== 'normal' ? 'Negatiivne α: kiir langeb ristsirge teiselt poolt.' : st.scene === 'prism' ? 'Negatiivne α: kiir langeb ristsirge teiselt poolt (prisma tipu poolt).' : (st.scene === 'fiber' ? 'Negatiivne α: kiir langeb ristsirge teiselt poolt.' : '');
-  $('signNote').style.display = SIGNED() ? 'block' : 'none';
+  $('signNote').textContent = st.scene === 'drop' ? 'Negatiivne α: kiir tabab piisa alumist poolt.' : st.scene === 'prism' && st.prismType !== 'normal' ? 'Negatiivne α: kiir langeb ristsirge teiselt poolt.' : st.scene === 'prism' ? 'Negatiivne α: kiir langeb ristsirge teiselt poolt (prisma tipu poolt).' : (st.scene === 'fiber' ? 'Negatiivne α: kiir langeb ristsirge teiselt poolt.' : '');
+  $('signNote').style.display = SIGNED() && (!DR || DV === 'one') ? 'block' : 'none';
   syncSide();
   $('alpha').value = st.alpha; $('alphaN').value = +st.alpha.toFixed(1);
   document.querySelectorAll('#scenes button').forEach(b => b.classList.toggle('on', b.dataset.s === st.scene));
 }
-document.querySelectorAll('#scenes button').forEach(b => b.onclick = () => { st.scene = b.dataset.s; st.drawMode = false; fitScale(); syncUI(); setHint(); draw(); });
+document.querySelectorAll('#scenes button').forEach(b => b.onclick = () => {
+  const prev = st.scene, next = b.dataset.s;
+  // vihmapiisal on oma langemisnurk ja valge valgus vaikimisi sees; teistes stseenides jäävad endised väärtused
+  if (prev !== 'drop' && next === 'drop'){ st.alphaOther = st.alpha; st.whiteOther = st.white; st.alpha = st.drop.alpha; st.white = st.drop.white; }
+  else if (prev === 'drop' && next !== 'drop'){ st.drop.alpha = st.alpha; st.drop.white = st.white; st.alpha = st.alphaOther; st.white = st.whiteOther; }
+  st.scene = next; st.drawMode = false; fitScale(); syncUI(); setHint(); draw(); });
+document.querySelectorAll('#dropViews button').forEach(b => b.onclick = () => { st.drop.view = b.dataset.dv; syncUI(); setHint(); draw(); });
+document.querySelectorAll('#dropKs button').forEach(b => b.onclick = () => {
+  st.drop.k = +b.dataset.k;
+  const rb = rainbowRay(dropN(null), st.drop.k); if (rb && st.drop.view === 'one') st.alpha = Math.round(rb.a/DEG*10)/10;   // kohe vikerkaare kiir
+  syncUI(); draw(); });
+$('btnDescartes').onclick = () => { const rb = rainbowRay(dropN(null), st.drop.k); if (rb){ st.alpha = Math.round(rb.a/DEG*10)/10; syncUI(); draw(); } };
+$('sunH').oninput = e => { st.drop.sunH = +e.target.value; $('sunHN').value = st.drop.sunH; draw(); };
+$('sunHN').oninput = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (v >= 0 && v <= 60){ st.drop.sunH = v; $('sunH').value = v; draw(); } };
+$('optSecond').onchange = e => { st.drop.second = e.target.checked; draw(); };
 document.querySelectorAll('#fiberShapes button').forEach(b => b.onclick = () => { st.fiber.shape = b.dataset.f; st.fiber.pts = FIBER_SHAPES[b.dataset.f](); st.drawMode = false; syncUI(); setHint(); draw(); });
 document.querySelectorAll('#pTypes button').forEach(b => b.onclick = () => {
   st.prismType = b.dataset.p; if (st.prismType !== 'normal') st.alpha = 0;   // täisnurksele prismale risti
@@ -796,6 +1132,9 @@ function setHint(){
   h.textContent = st.scene === 'fiber'
     ? (st.drawMode ? (TOUCH ? 'Joonista sõrmega valgusjuht – valgus siseneb joone algusest' : 'Joonista hiirega valgusjuht – valgus siseneb joone algusest')
                    : 'Lohista valgusallikat (nurk) või siniseid punkte (painutamine)')
+    : st.scene === 'drop'
+    ? (st.drop.view === 'one' ? 'Lohista valgusallikat üles-alla – nii muutub koht, kus kiir piiska tabab'
+      : st.drop.view === 'sky' ? 'Lohista päikest, et muuta päikese kõrgust' : 'Paralleelsed päikesekiired tabavad piiska eri kõrgustel')
     : 'Lohista valgusallikat, et muuta langemisnurka';
 }
 function syncSide(){
@@ -828,6 +1167,18 @@ let dragging = false, fDrag = null, fHover = null, stroke = null;
 function evCm(e){ const r = cv.getBoundingClientRect(); return [toX(e.clientX - r.left), toY(e.clientY - r.top)]; }
 function setAlphaFrom(e){
   const [x, y] = evCm(e);
+  if (st.scene === 'drop'){
+    if (st.drop.view === 'one'){
+      st.alpha = Math.round(Math.asin(Math.max(-0.999, Math.min(0.999, y/DROP_R)))/DEG*10)/10;   // sin α = y/R
+      $('alpha').value = st.alpha; $('alphaN').value = st.alpha;
+    } else if (st.drop.view === 'sky'){
+      const r = cv.getBoundingClientRect(), L = skyLayout();
+      const px = e.clientX - r.left, py = e.clientY - r.top;
+      st.drop.sunH = Math.max(0, Math.min(60, Math.round(Math.atan2(L.ey - py, Math.abs(L.ex - px))/DEG*2)/2));
+      $('sunH').value = st.drop.sunH; $('sunHN').value = st.drop.sunH;
+    } else return;
+    draw(); return;
+  }
   if (st.scene === 'iface') st.below = y < 0;              // allika saab lohistada üle piiri
   const g = sceneGeom();
   const thN = Math.atan2(g.nOut[1], g.nOut[0]);
@@ -891,7 +1242,9 @@ cv.addEventListener('pointercancel', endPtr);
 
 function fitScale(){
   // valgusjuhi stseen mahub ekraanile (u 44 × 28 cm), teised nagu varem
-  st.S = st.scene === 'fiber' ? Math.max(6, Math.min(W/44, H/28)) : Math.max(8, Math.min(30, Math.min(W, H) / 30));
+  st.S = st.scene === 'fiber' ? Math.max(6, Math.min(W/44, H/28))
+       : st.scene === 'drop' ? Math.max(8, Math.min(30, Math.min(W, H) / (W < 600 ? 27 : 24)))     // piisa läbimõõt u pool ekraanist, telefonis veidi väiksem
+       : Math.max(8, Math.min(30, Math.min(W, H) / 30));
 }
 function resize(){
   const r = main.getBoundingClientRect();
@@ -905,7 +1258,7 @@ function resize(){
 new ResizeObserver(resize).observe(main);
 if (/(github\.io|kaisi\.ee)$/.test(location.hostname)) $('back').style.display = 'block';
 syncUI(); resize();
-window.__rf = {st, trace, sourceRay, sceneGeom, nAt, draw, syncUI, fitScale, FIBER_SHAPES, X, Y};
+window.__rf = {st, trace, sourceRay, sceneGeom, nAt, draw, syncUI, fitScale, FIBER_SHAPES, X, Y, dropN, dropAngles, rainbowRay, skyLayout};
 </script>
 <div id="vmodal" role="dialog" aria-modal="true" aria-label="Videojuhend">
   <div class="vbox">
