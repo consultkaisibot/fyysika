@@ -1,0 +1,15 @@
+{
+ "vs0": "Miks tekib vikerkaar? Vaatame, mis juhtub päikesevalgusega ühes vihmapiisas.",
+ "vs1": "Päikesekiir murdub piisa sisenedes, peegeldub piisa tagaküljelt ja murdub väljudes uuesti. Piisa sees on kõik langemisnurgad võrdsed.",
+ "vs2": "Kui kiir tabab piiska eri kohas, väljub ta eri nurga all. Esimese vikerkaare korral ei ole see nurk kunagi suurem kui umbes nelikümmend kaks kraadi.",
+ "vs3": "Kui piiska tabab palju paralleelseid kiiri, kogunevad väljuvad kiired selle suurima nurga lähedale. Graafikul on seal terav tipp. Selles suunas on valgust kõige rohkem.",
+ "vs4": "Punase ja violetse valguse murdumisnäitaja on veidi erinev. Punase valguse nurk on nelikümmend kaks koma viis kraadi, violetse oma nelikümmend koma kuus kraadi. Seepärast on punane vikerkaare välisservas.",
+ "vs5": "Vikerkaart näeb siis, kui päike on vaatleja selja taga. Igast piisast väljuvad kõik värvid, aga silma jõuab ainult üks. Punane tuleb kõrgematelt piiskadelt, violetne madalamatelt.",
+ "vs6": "Kahe sisepeegelduse korral tekib teine, nõrgem vikerkaar, umbes viiekümne ühe kraadi juures. Selle värvid on vastupidises järjekorras. Vikerkaarte vahel on taevas tumedam.",
+ "vs7": "Kui päike on kõrgemal kui nelikümmend kaks kraadi, jääb esimene vikerkaar silmapiiri alla. Seepärast näeb vikerkaart sagedamini hommikul ja õhtul, kui päike on madalal.",
+ "vt0": "Uus olukord vihmapiisk näitab, kuidas tekib vikerkaar.",
+ "vt1": "Vali olukord vihmapiisk. Valge valgus on siin kohe sees. Lohista valgusallikat üles või alla, nii muutub koht, kus kiir piiska tabab.",
+ "vt2": "Nupp „Vali vikerkaare kiir“ viib kiire kõige heledama suuna juurde. Kahe sisepeegeldusega näed teise vikerkaare teekonda. Tulemustes on kõrvalekaldenurk ja nurk teeta.",
+ "vt3": "Vaade „Palju kiiri“ näitab paralleelset kimpu. Graafikult on näha, et väljuvad kiired kogunevad vikerkaare nurga lähedale.",
+ "vt4": "Vaatleja vaates saad päikest lohistada. Mida kõrgemal on päike, seda madalamal on vikerkaar. Teise vikerkaare saad linnukesega välja lülitada."
+}
